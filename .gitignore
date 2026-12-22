@@ -19,3 +19,7 @@ Thumbs.db
 CLAUDE.md
 .claude/
 .lint-report.log
+
+# Private pictures and renders
+/test_batches/
+/best_renders/

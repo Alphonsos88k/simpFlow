@@ -1065,8 +1065,10 @@ def setup(style, angle, recipe=None):
     if transparent_bg or output_format == "PNG16":
         scene.render.image_settings.color_mode = "RGBA"
     scene.render.use_freestyle = False
-    scene.view_settings.view_transform = "Filmic"
-    scene.view_settings.look = "Medium High Contrast"
+    # Filmic fades flat artwork, so picture sculpts keep their own colors.
+    keep_colors = recipe.get("sourceMode") == "image_sculpt"
+    scene.view_settings.view_transform = "Standard" if keep_colors else "Filmic"
+    scene.view_settings.look = "None" if keep_colors else "Medium High Contrast"
     scene.view_settings.exposure = float(_pick(recipe, "exposure", config["exposure"]))
 
     world_rgb = style.get("world", [0.19, 0.22, 0.27])

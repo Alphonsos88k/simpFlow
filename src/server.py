@@ -66,6 +66,8 @@ _FINGERPRINT_FILES = (
     "lib/mcp_client.py",
     "lib/setup.py",
     "lib/reconstruct.py",
+    "lib/sculpt.py",
+    "lib/body.py",
     *extension.files,
 )
 lock = Lock()
