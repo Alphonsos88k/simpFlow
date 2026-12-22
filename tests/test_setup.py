@@ -56,7 +56,6 @@ def isolated_setup_server():
               patch.object(server, "STATE", state_dir),
               patch.object(setup, "SETUP_STATE", setup_path),
               patch.object(runtime, "SETTINGS", settings_path),
-              patch.object(server, "SETTINGS", settings_path),
               patch.object(runtime, "RUNTIME_SETTINGS", runtime_path),
               patch.object(server, "RUNTIME_SETTINGS", runtime_path),
               patch.object(server.Handler, "log_request")):

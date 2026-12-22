@@ -27,7 +27,7 @@ def render_server():
     """Run the real handler on a disposable port with isolated settings and a mock worker."""
     with tempfile.TemporaryDirectory() as directory, ThreadingHTTPServer(("127.0.0.1", 0), server.Handler) as http:
         path = Path(directory) / "settings.json"
-        with (patch.object(server, "SETTINGS", path), patch.object(runtime, "SETTINGS", path),
+        with (patch.object(runtime, "SETTINGS", path),
               patch.object(server, "job", {}), patch.object(server, "latest", return_value=None),
               patch.object(server, "blender", return_value="blender"),
               patch.object(server, "blender_version", return_value="3.0.0"),
