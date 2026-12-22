@@ -2508,7 +2508,7 @@ button.linkButton:enabled:hover {
   background: color-mix(in srgb, #fff 12%, var(--accent));
 }
 
-/* ==== Gizmo: Accessories card (Creative direction → Courier cap) ==== */
+/* ==== Accessories card (Creative direction → Courier cap) ==== */
 .accessories .accessoryRow {
   display: flex;
   flex-direction: column;
@@ -2558,9 +2558,9 @@ button.linkButton:enabled:hover {
   color: var(--muted);
   font-size: 12px;
 }
-/* ==== end Gizmo: Accessories card ==== */
+/* ==== end Accessories card ==== */
 
-/* ===== Volt · Creative Direction image mode (palette sampled from the inspiration image) ===== */
+/* ===== Creative Direction image mode (palette sampled from the inspiration image) ===== */
 .bar .barTitle {
   margin: 0;
   font: inherit;
@@ -2698,9 +2698,9 @@ button.resampleBtn:enabled:hover {
   background: color-mix(in srgb, #fff 12%, var(--accent));
   border-color: transparent;
 }
-/* ===== end Volt · Creative Direction image mode ===== */
+/* ===== end Creative Direction image mode ===== */
 
-/* ===== Gizmo · Step 3 Background Swapper (Lighting & Stage) ===== */
+/* ===== Step 3 Background Swapper (Lighting & Stage) ===== */
 .bgPresets {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2815,4 +2815,4 @@ button.resampleBtn:enabled:hover {
 #bgImageStatus[data-tone=error] {
   color: var(--bad);
 }
-/* ===== end Gizmo · Step 3 Background Swapper ===== */
+/* ===== end Step 3 Background Swapper ===== */

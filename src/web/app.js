@@ -1022,11 +1022,20 @@ function display(data) {
   else if (mcpGateActive()) timer = setTimeout(refresh, launchPending() ? GATE_POLL_FAST_MS : GATE_POLL_MS);
 }
 
+// Link to an optional local add-on when one is installed.
+function showExtension(link) {
+  const anchor = $('extensionLink');
+  anchor.hidden = !link;
+  if (!link) return;
+  anchor.href = link.href;
+  anchor.firstElementChild.textContent = link.label;
+}
+
 // Preserve the user's drawing during polling and when reconnecting.
 async function refresh() {
   try {
     const data = await api('studio');
-    $('officeLink').hidden = !data.officeAvailable;
+    showExtension(data.extension);
     offline = false;
     $('error').hidden = true;
     if (!ready) {

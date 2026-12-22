@@ -1,5 +1,5 @@
 'use strict';
-// Subject isolation editor (box, keep/remove brushes). Owner: Noodle.
+// Subject isolation editor (box, keep/remove brushes).
 // Talks to POST /api/isolate {uploadId, hints}. It never edits inspiration.js: it watches the
 // Step 1 preview (status text, source name, canvas size) and polls previewURL() as a fallback.
 (() => {

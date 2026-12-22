@@ -5,17 +5,14 @@ __pycache__/
 .env.*
 !.env.example
 node_modules/
-.studio/*.json
-!.studio/agents.json
-.studio/*.log
-.studio/*.tmp
 outputs/
 models/
 uploads/
 *.blend[0-9]*
 .DS_Store
 Thumbs.db
-.studio/*.lock
 
-# Local Pixel Office extension and its state
+# Local only
+/.studio/
 /studio_hud/
+/AGENTS.md

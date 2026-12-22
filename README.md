@@ -39,7 +39,7 @@ The first build archives an immutable `dense.blend` and bakes the chosen tier me
 | `python studio.py stop` | Stop the running background studio server for this checkout |
 | `python -m unittest discover -s tests -v` | Run local checks, including saved artifacts if available |
 
-To override Blender discovery without editing `.studio/runtime.json`, set `BLENDER_PATH` to the full executable path before starting the server; use `BLENDER_MCP_HOST` and `BLENDER_MCP_PORT` to override the MCP target. Step 3 renders need Blender open with the MCP add-on, and each finished scene opens there. Discovery checks PATH, common Windows installation folders, and conventional Linux/macOS paths. Developers can bypass the MCP requirement with the hidden debug flag; see [architecture](docs/ARCHITECTURE.md). Keep the loopback service private. Team coordination follows [AGENTS.md](AGENTS.md) and honors the T3 Code 20-agent batch cap (max 20 roster roles including Pip and the judges).
+To override Blender discovery without editing `.studio/runtime.json`, set `BLENDER_PATH` to the full executable path before starting the server; use `BLENDER_MCP_HOST` and `BLENDER_MCP_PORT` to override the MCP target. Step 3 renders need Blender open with the MCP add-on, and each finished scene opens there. Discovery checks PATH, common Windows installation folders, and conventional Linux/macOS paths. Developers can bypass the MCP requirement with the hidden debug flag; see [architecture](docs/ARCHITECTURE.md). Keep the loopback service private.
 
 ## Project map
 
@@ -48,10 +48,8 @@ To override Blender discovery without editing `.studio/runtime.json`, set `BLEND
 | [config](config) and [assets](assets) | Example recipe, 6 built-in + saved `custom_*.json` style recipes (`config/styles/`), and courier SVG |
 | [src/blender](src/blender) | Blender character, sockets/poses, tiered/generic baking (`optimize`/`optimize_generic`), `construct_custom`, staging, runner, bundled loopback MCP add-on (`simpflow_mcp_addon.py`), and MCP startup hook (`startup.py`) |
 | [src/web](src/web) | Local 3-step studio UI with scrollable sticky configuration menus, **Studio Setup** splash (`setup.js`), 4-tab Settings modal, and custom style panel |
-| [lib](lib) and [server](src/server.py) | Preflight/semi-auto setup (`setup.py`), volumetric sculpt & endpoint client (`reconstruct.py`), style compiler (`style_compiler.py`), MCP client (`mcp_client.py`), runtime/uploads, locks, shared atomic storage (`storage.py`), and HTTP API |
+| [lib](lib) and [server](src/server.py) | Preflight/semi-auto setup (`setup.py`), volumetric sculpt & endpoint client (`reconstruct.py`), style compiler (`style_compiler.py`), MCP client (`mcp_client.py`), runtime/uploads, locks, shared atomic storage (`storage.py`), optional local add-ons (`extensions.py`), and HTTP API |
 | [scripts](scripts) and [tests](tests) | Repeatable proof and regression checks |
 | `outputs/` | Content-addressed uploads (`uploads/`), asset caches (`assets/`), per-snap recipes, scenes, PNGs, and logs (`runs/`) |
 
-The Pixel Office is a separate local extension. The studio works without it. When installed, the Office link and team commands appear automatically.
-
-Start future sessions with [AGENTS.md](AGENTS.md), [the charter](docs/STUDIO.md), and [the roadmap](docs/PLAN.md). Read the [architecture](docs/ARCHITECTURE.md) for boundaries and the [verification guide](docs/VERIFY.md) for acceptance checks.
+Start with [the charter](docs/STUDIO.md) and [the roadmap](docs/PLAN.md). Read the [architecture](docs/ARCHITECTURE.md) for boundaries and the [verification guide](docs/VERIFY.md) for acceptance checks.

@@ -740,7 +740,7 @@ const direction = (() => {
     return changed;
   }
 
-  // Noodle's isolate.js: detail = {uploadId, url, coverage} or null when the cutout is cleared.
+  // isolate.js: detail = {uploadId, url, coverage} or null when the cutout is cleared.
   function onCutout(event) {
     const detail = event.detail;
     const token = ++cutoutToken;

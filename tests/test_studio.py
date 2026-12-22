@@ -20,6 +20,7 @@ from PIL import Image, ImageDraw
 
 from src import server
 from lib import storage
+from lib.extensions import Extension, load_extension
 from lib import mcp_client, reconstruct, runtime, style_compiler
 from lib.locking import exclusive
 
@@ -936,14 +937,41 @@ class ServerHandlerTests(unittest.TestCase):
     """Exercise HTTP endpoints on a disposable port with isolated temp studio state."""
 
     def test_standalone_studio(self):
-        """A checkout without the optional office still serves the app and its status."""
-        with patch.object(server, "crew", None), patch.object(server, "office", None), isolated_server() as (address, _):
+        """A checkout without a local add-on still serves the app and its status."""
+        with patch.object(server, "extension", Extension()), isolated_server() as (address, _):
             self.assertEqual(http_request(address, "GET", "/")[0], 200)
             status, info = http_request(address, "GET", "/api/studio")
             self.assertEqual(status, 200)
-            self.assertFalse(info["officeAvailable"])
-            for path in ("/hud", "/hud/", "/api/office", "/api/agents"):
-                self.assertEqual(http_request(address, "GET", path)[0], 404, path)
+            self.assertIsNone(info["extension"])
+            self.assertEqual(http_request(address, "GET", "/unknown")[0], 404)
+
+    def test_extension_hooks(self):
+        """An add-on answers its own routes, shows its link and leaves the rest alone."""
+        class Demo(Extension):
+            link = {"label": "Demo", "href": "/demo"}
+
+            def get(self, handler, path):
+                if path != "/demo":
+                    return False
+                handler.send({"demo": True})
+                return True
+
+            def post(self, handler, path, value):
+                if path != "/demo":
+                    return False
+                handler.send({"echo": value})
+                return True
+
+        with patch.object(server, "extension", Demo()), isolated_server() as (address, _):
+            self.assertEqual(http_request(address, "GET", "/demo"), (200, {"demo": True}))
+            self.assertEqual(http_request(address, "POST", "/demo", {"a": 1}), (200, {"echo": {"a": 1}}))
+            self.assertEqual(http_request(address, "GET", "/api/studio")[1]["extension"], Demo.link)
+            self.assertEqual(http_request(address, "GET", "/")[0], 200)
+
+    def test_extension_discovery(self):
+        """A checkout without an add-on gets the inert default."""
+        with tempfile.TemporaryDirectory() as directory:
+            self.assertIs(type(load_extension(Path(directory))), Extension)
 
     def test_health_endpoint(self):
         """Expose app identity, root path, pid and code fingerprint."""

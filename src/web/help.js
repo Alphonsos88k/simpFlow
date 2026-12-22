@@ -1,5 +1,5 @@
 'use strict';
-// Plain-English ? tips for every setting. Owner: Clover.
+// Plain-English ? tips for every setting.
 // Markers are injected at runtime by element id, so markup can move freely: a debounced
 // MutationObserver re-scans and adds any missing ? without ever doubling one up.
 // Ranges and defaults come from lib/runtime.py (_RENDER_FLOATS/_INTS, RUNTIME_DEFAULTS,

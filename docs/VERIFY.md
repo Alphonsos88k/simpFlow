@@ -1,48 +1,28 @@
 # Local verification
 
-The office extension is local only. Skip office and HUD checks in standalone clones.
-
 1. Run `python studio.py doctor`. Check the reported binary. A nonexistent BLENDER_PATH should produce the official Blender download URL. Unset the override after this test.
 2. Run `python scripts/proof.py` from the project root. It saves a hatless −32° view and a +17° view with the cap. It changes the last successful preview and leaves saved preferences untouched.
-3. Run `python -m unittest discover -s tests -v`, then the office checks: `python -m unittest discover -s studio_hud/tests -t .` (25 tests) and all 18 Node suites with `for t in studio_hud/tests/hud_*.cjs; do node "$t"; done` (on PowerShell: `Get-ChildItem studio_hud/tests/hud_*.cjs | ForEach-Object { node $_.FullName }`). `hud_day.cjs` drives the real HUD in headless Chromium (Playwright's, or `HUD_CHROME=<path>`) over whole office days and accepts:
-   - `HUD_DAY_SEEDS=42,1,2` (or one `HUD_DAY_SEED`): one Chromium run per seed, about 7 s per 3 days.
-   - `HUD_DAY_DAYS=<n>`: days to simulate (default 3); every sliding 3-day window is checked.
-   - `HUD_DAY_LAZINESS=high`: run lazier staff, which also requires a phone scold.
-   - `HUD_DAY_VIEWPORT=<w>x<h>`: browser size (default `1600x1100`).
-   - `HUD_DAY_EVENT_SEEDS` / `HUD_DAY_EVENT_DAYS`: seeds and days (default 30) for the `events.js` rotation check that every eventable game is booked.
-   - `HUD_DAY_VERBOSE=1` prints every table; `HUD_DAY_JSON=<file>` dumps the last seed's counts.
-   - Full sweep (about 2 min): `HUD_DAY_SEEDS=20261220,42,1,2,3 HUD_DAY_DAYS=9 node studio_hud/tests/hud_day.cjs`.
+3. Run `python -m unittest discover -s tests -v`.
 
    The artifact check skips until both cap states exist. Inspect the PNGs for a detached cap, material noise and framing. Expect the hatless version to show no tray pieces. Check for silhouette issues at oblique angles, especially the strap above the flipper.
 4. Start the app. In Settings (`Ctrl+,`), save a different camera angle and theme. Reload to confirm persistence. Verify that the preview caption retains the previous render settings until rendering. Click **Swap cap & render** twice and check that the rendered cap state changes each time.
-5. Open the HUD (`/hud/`), toggle **Dispatched** and **Roster**, and select a desk. Confirm the job title, animal, accessory, and current task. Verify the office stays in place between updates. With reduced motion enabled, workers remain seated.
-6. Verify the **Settings** modal across all four tabs and footer actions:
+5. Verify the **Settings** modal across all four tabs and footer actions:
    - On **General**, confirm **Appearance** (`Tokyo Night` / `Monokai`) previews immediately and restores the saved theme on **Cancel** (`Esc`); edit **Project name** and render defaults and test **Save** (`Ctrl+Enter`) vs **Save & close** (`Ctrl+Shift+Enter`).
    - On **Blender**, click **Scan for Blender**, confirm detected binaries list newest-first, switch versions via **Use**, test **Browse…** (native executable dialog), **Auto**, and **Launch Blender** (opens detached desktop Blender), and verify `BLENDER_PATH` shows the environment override notice when set.
    - On **Blender MCP**, edit command, arguments, host, and port (or pick an executable with **Browse…**), click **Test connection**, **List MCP tools**, and **Launch w/ MCP** (loads `src/blender/startup.py`), and confirm it reports connected/tools vs off cleanly while local rendering works without any MCP server running.
    - On **3D Models**, verify reconstruction mode, optional local **3D AI endpoint URL** (`reconstructEndpoint`), and optional **Ollama model** (`ollamaModel`) persist cleanly to `.studio/runtime.json`.
-7. Verify editable controls across **Steps 1–3**:
+6. Verify editable controls across **Steps 1–3**:
    - In **Step 1 (Inspiration)**, test loading a local reference image (PNG/JPEG/WebP), importing a `.glb`/`.gltf`/`.obj` mesh, adding/removing **Influence images** (0–100% strength sliders; verify `{name, weight}` persists in `recipe.json`), editing the sampled accent `#rrggbb` hex field, and checking that **Style** and **Detail** stay synced with Step 3.
    - In **Step 2 (Creative direction)**, edit swatch `#rrggbb` hex values and **Width scale** / **Height scale** proportions (`0.75×`–`1.35×`), verify edits reopen approval, and test **Restore defaults**.
    - In **Step 3 (Blender studio)**, test **3D Source** switching (`Built-in Courier demo`, `Uploaded image → 3D Sculpt`, `Imported 3D mesh (.glb/.obj)`, and optional `Local 3D AI endpoint`), the 6 built-in **Style** templates, **Custom** style compilation (**Preview style** + **Save preset** to `config/styles/custom_*.json`), **Detail** tiers (`Low · 1K`, `Medium · 2K`, `High · 4K`, confirming `dense.blend` stays intact in `outputs/assets/<key>/`), **Engine** options (including GPU→CPU fallback behavior), **Cap socket**, **Pose**, camera **Elevation** / **Zoom / Scale** (`step="0.05"`), **Resolution**, **Samples**, **Exposure** (`step="0.05"`), and **Send to live Blender (MCP)** when a live Blender MCP socket is listening.
-8. Verify updated **Office HUD** behaviors:
-   - Check the vertical café, WC and lounge next to the central corridor. Open **Menu** beside **Café & WC** and check all 30 illustrated dishes. Close with Escape.
-   - Click a worker's desk and confirm the **Recent work** list scrolls up to 3 completed tasks and persists across `python studio.py kickoff` and the 120 s `done` → `idle` decay.
-   - With five or more assignments and motion enabled, watch completed workers take a seat at a table, desk or sofa. Check that meals animate for five seconds, quick bites or sips for one to three seconds, and the full lunch including walking takes at most 15 seconds. Click a visitor to inspect recent work.
-   - Check that only an overdue lounge chat summons Barnaby. Reassign a visitor using `python studio.py status` and check that the next refresh shows them working at their desk. The HUD polls every second.
-   - Run `node studio_hud/tests/hud_breaks.cjs` to check the menu rotation, timing limits, sprite changes, interrupted trips and manager exclusions.
-9. Verify **Wave 3 Office HUD rooms, sky, TVs, cast & hidden debug/MCP gate**:
-   - Check `/hud/` across **Dispatched** and **Roster**: furniture and sprites keep constant desk scale (no shrinking), glass walls/doors route visitors cleanly, 4-seat café tables put half the chairs facing north, and facing lounge sofas keep rear-view heads above backrests with zero clipping.
-   - Open **Channels** in the lounge header and verify all 15 channels (1–15) show distinct animated previews (`On TV 1` / `On TV 2` / `On TV 3` badges, independent TV surfing, `Studio Weather` synced to the 24-minute sky & 6 weather states).
-   - Confirm corner trash + lounge 3-bin recycling station (`paper`/`recycle`/`trash`), corridor-edge cubicle bins (`x = 73`) clear of plants, standing huddles in café/lounge/aisles, names/titles above desks, update boxes below with green `↑` unread arrows clearing on click, 33 castable mascots (distinct Husky vs Malamute and Bull vs Highland Cow), and rotating leadership species.
+7. Verify the **hidden debug flag and MCP gate**:
    - Confirm `python studio.py --help` hides `--debug`/`--no-debug`, `python studio.py render --no-debug` fails cleanly without launching Blender when MCP is down, and no debug UI or `dataset.debug` leaks in Step 3 (`/#studio`).
-   - Run `node studio_hud/tests/hud_breaks.cjs`, `node studio_hud/tests/hud_paths.cjs`, and `node studio_hud/tests/hud_updates.cjs`.
-10. Verify **semi-automatic setup wizard, bundled MCP add-on & scrollable menus**:
+8. Verify **semi-automatic setup wizard, bundled MCP add-on & scrollable menus**:
     - Run `python studio.py setup --check --json` and `python studio.py doctor` to verify Python 3.10+, `pillow`/`numpy`, Blender path/package manager, MCP add-on status, and optional GPU/Ollama (confirm zero `debug` keys in JSON output).
     - Run `launch.bat` / `launch.sh` with no arguments (runs `studio.py setup --check` before opening) and confirm CLI arguments pass straight through without misleading Python-version messages.
     - Open `http://localhost:8765/` with no `.studio/setup.json`: confirm `#setupSplash` auto-opens once (even when core tools are installed) with 4 cards (`01` Python, `02` Blender, `03` Blender MCP Bridge, neutral `04` Optional GPU/Ollama), `2/4 ready` matching green LEDs, and instant permanent dismissal on `Esc`, `×`, `Skip for now`, or `Continue`. Reload to confirm dismissal persisted, then re-enable via **Settings → General → Show setup splash on startup** (or reopen via header **Setup** / **Open setup wizard…**). In non-debug mode without MCP connected, verify `#appMcpWall` blocks Steps 1–3 until MCP connects.
     - Verify `.inspector` configuration boxes across Steps 1, 2, and 3 have bounded max-height with `overflow-y: auto` and sticky `<h2>` headers + `.actions` footers across wide desktop, split panes, and mobile.
-11. Verify **selective `409` concurrency** and **Blender 3.x/4.x/5.x compatibility**:
+9. Verify **selective `409` concurrency** and **Blender 3.x/4.x/5.x compatibility**:
    - While a render is running, confirm non-blocking endpoints (`/api/upload`, `/api/upload-mesh`, `/api/pick-path`, `/api/styles/compile`, `/api/settings`, `/api/runtime/scan`, `/api/mcp/tools`, `/api/blender/launch`) still respond while `/api/runtime`, `/api/styles/save`, and `/api/render` return `409 Conflict`.
    - Confirm Cycles GPU renders retry automatically on CPU if the GPU backend throws `RuntimeError`, and verify `recipe.json` records `sourceMode`, `uploadId`, `customStyle`, `influences`, and `meshPath`/`texturePath` accurately.
 
@@ -50,54 +30,20 @@ The office extension is local only. Skip office and HUD checks in standalone clo
 
 The kickoff machine ran the integrated proof in Blender 3.0.0 with Python 3.10.11 on the host, Node 26.1.0 for JavaScript checks, and an NVIDIA GeForce RTX 4080 reporting 16,376 MiB. Cycles used CPU for baking and rendering. No GPU inference was measured. The Windows launcher was exercised and the shell launcher syntax checked using Git Bash. Linux runtime and newer Blender releases have not been verified.
 
-### Final verified run — Wave 5/6 Isolation, Background Swapper, Vending & Tooltips (`pid 19136`, fingerprint `14f4f8e41d1c`)
-- **Automated suite:** `python -m unittest discover -s tests -v` → **106 passed / 106** (**0 failures, 0 errors, 0 skipped**, exit `0`), including `test_isolate_api.py` (12/12 real GrabCut + busy sky/grass + watertight sculpt + honest `method` labels) and `test_studio.py` (`test_background_swapper_validation_and_recipe` + reload hydration). `node --check` passed on all **20 JS files** (`studio_hud/web/*.js`, `src/web/*.js`, `JS_FAILS=0`). All **5 Node HUD suites** passed (`hud_breaks.cjs`, `hud_paths.cjs`, `hud_staffing.cjs`, `hud_tv.cjs`, `hud_updates.cjs`, exit `0`).
-- **Headless Blender 3.0.0 background proofs (`256×256`, `samples=4`, `cycles_cpu`, exit `0`):** Confirmed `SOLID` (`#e04020`), `GRADIENT` (`#102060` → `#ffaa40`), cover-fit `IMAGE` (crops magenta margins, preserves green center), and RGBA PNG alpha blending over `bgColor` (transparent blue corners show exact `#e04020` red, opaque green center preserved) with `Sweep`/`Arch`/`Star` hidden and subject lit by style GI.
-- **Live browser verification (`http://127.0.0.1:8765/`, `/hud/`, zero console errors):**
-  - `GET /api/health` → `debug: true`, `GET /api/studio` → `isolate: {"available": true, "method": "grabcut"}` and `job.rendered` includes `backgroundMode`, `bgColor`, `bgColorTop`, `bgUploadId`.
-  - Verified live screenshots: `verify_vending_drinks.png`, `verify_vending_snacks.png` (scroll-free `dlgOverflow: 0`, single-row `Slot A4 · $1.25 · New`, live cycle restock), `verify_vending_leaving.png` (`Next delivery` peek with pink dashed `LEAVING` frames), `verify_step1_isolate.png` (`CUTOUT · 26%` full-body isolation on `test_hero.png` with zero sky/grass + dynamic Cutout caption + `?` popover), `verify_step2_direction.png` (isolated cutout replacing penguin + auto-sampled swatches + unclipped `CUTOUT PALETTE`), `verify_step3_background.png` (Background swapper + 6 presets + `?` popover), and `verify_hud_configs.png` (styled `.staff-q` square chips + floating `#staffHelpBubble` popover with diamond caret + softened thumbs + zero `"stocking up"`).
-- **Independent Judge verdicts (post-fix re-check):**
-  - **Judge Biscuit (Design & Visual):** `PASS` — all 4 refreshed screenshots verified clean.
-  - **Judge Fern (User Intent):** `PASS` — all 7 asks verified on disk (non-blocking notes: keep exact ratios `5/16 = 31.25%` snacks / `4/12 = 33.33%` drinks, `1.75×` vending / `1.25×` total drinks / `1.30×` snacks; Step 2 Accessories sits as the 5th group below fold).
-  - **Judge Maple (Technical):** `PASS WITH NOTES` — all High/Medium/quick Low findings fixed (deferred low notes: check empty `bgUploadId` before deferred subject upload in `app.js:render()`, Filmic tone shift on camera-visible world colors, `250` vs `200` hint-cap alignment + ~1px crop rounding, lowercase `simpflow.hud.stashes.v1` key).
+### Verified runs
 
-### Prior verified run — Wave 4 Setup Wizard & Scrollable Menus (`pid 19624`, fingerprint `5364436b1df2`)
-- **Automated suite:** `python -m unittest discover -s tests -v` → **76 passed / 76** (`12.258s`, exit `0`), adding 14 tests in `tests/test_setup.py` covering `lib/setup.py`, `/api/setup*` routes + cross-origin `403`, `studio.py setup --check --json`, and a real Blender 3.0.0 headless register/unregister smoke test of `src/blender/simpflow_mcp_addon.py`. `node --check` passed on all **15 JS files** (including `src/web/setup.js`), `node studio_hud/tests/hud_*.cjs` passed **3/3**, `sh -n launch.sh` exited `0`, CSS braces balanced **372/372**, and headless Node contract verification passed (`SETUP_CONTRACT_ALL_OK`).
-- **Live visual verification (`1280×800`):** Verified auto-opening `#setupSplash` (4 cards, amber `NOT INSTALLED` Card 3 matching header `Setup •`, neutral optional Card 4 showing `NVIDIA GeForce RTX 4080 (16376 MiB) · Ollama detected`, `2/4 ready` matching 2 green LEDs, instant synchronous close on `#setupSkip`, persisted reload suppression, header reopen), plus scrollable max-height `.inspector` menus with sticky header/footer seams on Steps 1 (`#inspiration`), 2 (`#direction`, `scrollH 1053 / clientH 650`), and 3 (`#studio`, `scrollH 1386 / clientH 650`).
-- **Wave 4 independent verdicts (after Step 1 fixes):**
-  - **Waffles (QA):** `Pass` — `76/76` Python, `15/15` JS, `3/3` HUD suites, `sh -n launch.sh`, `doctor`, and Blender 3.0.0 add-on smoke test green.
-  - **Judge Maple (Technical):** `Pass w/ minor` — 0 Critical; loopback-only add-on, allowlisted pip, separate `.studio/setup.json`, zero `debug` leak verified; fixed `res.ok === false`, `data-tone`, `startMcpPolling` close guard, instant dismiss, and add-on `stop_event`/cancellation safety.
-  - **Judge Biscuit (Design & Visual):** `Pass w/ minor` — Tokyo Night Art-Deco polish, recessed LEDs, piano-key footer, and scrollable sticky menus verified; fixed `data-tone` tint, instant close, `2/4 ready` vs neutral optional GPU LED, amber Card 3, footer lip shadow, and stale comment.
-  - **Judge Fern (User Intent):** `Pass after fix` — flagged 3 `setup.js` FE↔BE contract bugs (`ok: false` false success, `gpu.ollamaAvailable`, `data-tone`), all fixed and verified via `SETUP_CONTRACT_ALL_OK` and live Shot A2.
+- **Standalone export (2026-12-21):** the test suite passes in a clean checkout with nothing else installed. The render comparison skips there because it needs saved renders.
+- **Backgrounds (Blender 3.0.0 headless, `256×256`):** solid, gradient, cover-fit image and transparent PNG blending over `bgColor` rendered correctly.
+- **Subject isolation:** GrabCut kept the full figure of `test_hero.png` (26% coverage) with no sky or grass left.
+- **Setup wizard:** the bundled MCP add-on registered and unregistered in headless Blender 3.0.0. The splash opens once and stays dismissed after a reload.
+- **MCP gate:** `python studio.py render --no-debug` with the add-on port closed exits `1` without starting Blender.
+- **Courier proof (`python scripts/proof.py`, Medium, `864×864`):** 55,696 dense triangles, 33,264 bare and 41,748 with the cap.
+- **Image-to-3D:** an 18,000-triangle Low sculpt from 29,316 dense triangles, and a neck-socket courier at 22,348.
 
-### Prior verified run — Wave 3 (`pid 23568`, fingerprint `92d79f97fbad`)
-- **Automated suite:** `python -m unittest discover -s tests -v` → **62 passed / 62** (exit `0`), covering `test_cast.py` (33/33 `ART_SPECIES`, rotating leadership), `test_palette.py`, `test_proof.py` (baseline filter), and `test_studio.py` (`DebugGateTests` + runtime/MCP/style compiler/reconstruct). `node --check` passed on all **14 JS files** (`studio_hud/web/*.js`, `src/web/*.js`, exit `0`). All **3 Node HUD suites** passed (`hud_breaks.cjs`, `hud_paths.cjs`, `hud_updates.cjs`, exit `0`).
-- **Real Blender 3.0.0 proof (`python scripts/proof.py`, exit `0`):**
-  - Bare (`-32°`): `outputs/runs/20261218-184636-521518/render.png` (`864×864`, `Medium`).
-  - Equipped (`+17°`): `outputs/runs/20261218-184641-4a9751/render.png` (`864×864`, `Medium`, `.studio/latest.json` updated).
-  - `python -m unittest discover -s tests -p "test_proof.py" -v` → **1 passed / 1** (exit `0`).
-- **Hidden debug flag & MCP gate:** `python studio.py --help` hides `--debug`/`--no-debug`; isolated `python studio.py render --no-debug` with closed ephemeral MCP port exited `1` (`"Open Blender with the simpFlow MCP add-on to render."`) without spawning Blender; `.studio/settings.json` preserved (`"debug": true`); `/api/health` and `/api/studio` return HTTP `200`; `dataset.debug` removed from `src/web/app.js`.
-- **Live visual checks (`/hud/` & `/#studio`, `1280×800`):** Verified Dispatched vs Roster desk-scale parity, Bull/Highland Cow/Husky/Bulldog/Alpaca/Koala/Tortoise cast, glass walls & doors, 4-seat tables & rear-view sofa sitters, 3 wall TVs with independent shows & left-pointing light beams, 15-channel guide, live 24-min sky (`08:28 · Clear sky` → `13:03 · Light snow`), corner bins + corridor-edge cubicle bins (`x = 73`, plant cleared left via `keepRightClear`), and sticky viewport-capped `/#studio` viewer centering the full render above the fold.
-- **Wave 3 independent verdicts (after Step 3 fixes):**
-  - **Waffles (QA):** `Pass` — `62/62` Python, `14/14` JS, `3/3` HUD suites, Blender 3.0.0 proof & MCP gate verified.
-  - **Judge Maple (Technical):** `Pass w/ minor` — 0 Critical/Moderate; flagged `checkAisle()` `!owl.task?.trim()`, bin/divider spacing, `body.dataset.debug`, reduced-motion `lastTvAt` cache, `Menu`/`Channels` `type="button"` + guard, and `tidyLegs` `!rim`/`!legs` guard (all fixed in Step 3).
-  - **Judge Biscuit (Design & Aesthetic):** `Pass w/ minor` — flagged P1 wide-desktop `/#studio` viewer void + 4-col hallway bin position + `.resRow` alignment (all fixed & visually re-verified).
-  - **Judge Fern (User Intent):** `Pass w/ minor` — all 7 asks live; flagged stale `PLAN.md`/`VERIFY.md` (now synced), optional Café yellow `recycle` bin, optional *Wild Savanna* weather sync, and `"Hoo's huddling"` line.
+### Deferred
 
-### Prior verified run — Wave 2 (`task-688`, `pid 24076`, fingerprint `e20afde0deb0`)
-- **Automated suite:** `python -m unittest discover -s tests -v` → **42 passed / 42** (exit `0`), covering crew locking/strict `read_json`, 3-item `Recent work` transitions, `randomize_cast()`, `olive` style token, `POST /api/upload-mesh` (`dataBase64` + `dataUrl`), `POST /api/mcp/sync` (empty/partial merge + bogus-key `400`), `POST /api/styles/save` (`saved.id`), selective `409`, and runtime/MCP/reconstruct helpers. `node --check` passed on all 6 JS files (`art.js`, `office.js`, `hud.js`, `app.js`, `inspiration.js`, `direction.js`, exit `0`).
-- **Medium proof (`python scripts/proof.py`, exit `0`):**
-  - Bare (`-32°`, hatless): `outputs/runs/20261218-133220-d2846f/render.png` (`864×864`, `reused=false`, `bare=33,264`, `dense=55,696`).
-  - Equipped (`+17°`, `head_top`): `outputs/runs/20261218-133303-6f9371/render.png` (`864×864`, `reused=true`, `triangles=41,748`, `bare=33,264`).
-- **Custom image-to-3D & socket renders (Blender 3.0.0 Cycles CPU, `512×512`, `8` samples):**
-  - Upright volumetric sculpt + custom dark olive claymation style: `outputs/runs/20261218-133147-7c0667/render.png` (`18,000` Low tris from `29,316` dense, `set.sweep="#28291f"`, `set.arch="#4e5136"`).
-  - Lowered `neck`-socket synthwave courier (`z=-.08`): `outputs/runs/20261218-133203-f91c10/render.png` (`22,348` Low tris).
-- **Live Pixel Office HUD & Studio checks:**
-  - Verified two distinct randomized casts across server restarts (`pid 17488`: Master Shifu, Ollie Barn Owl, Sonic, Iago, Doge, Nick Wilde; `pid 24076`: Hello Kitty, Blathers Barn Owl, Snoopy, Sandy, Master Shifu, Tails).
-  - Verified walled Lead/Architect offices (frosted glass, oak doorways), continuous staggered stone-slab vertical corridor, centered Mac-like laptops/tablets/monitors with unobstructed `2×3` eyes, blue-star hover tooltip (`"Sonic the Hedgehog video games"`), unclipped floating Café & Lounge huddle bubbles, `Recent work (3/3)` dialog showing all 3 bullets without scrolling, and Step 1 `Custom…` live preview (`SSS` badge + 5 color swatches + style name).
-- **Final independent Judge verdicts:**
-  - **Judge Maple (Technical):** `Pass` — API payload fixes, strict `read_json`, widened `FINGERPRINT`, `latest()` guard, centered `spineX`, resize `patrol` reset, and `owl.task?.trim()` patrol guard verified.
-  - **Judge Biscuit (Design & Aesthetic):** `Pass` — Step 1 `Custom…` preview/swatches, `Recent work (3/3)` dialog, walled offices, blue stars, and clamped huddle bubbles verified visually.
-  - **Judge Fern (User Intent):** `Pass w/ minor findings` — all 4 prior mismatches fixed; follow-up typo `http_endpoint` → `ai_endpoint` in `src/web/app.js:88` fixed immediately afterward (`node --check src/web/app.js` verified).
-- **Phase 1 deferred backlog:** perimeter alpha edge-dilation + smoothing on local volumetric sculpts, further forward/down clearance on the `neck` cap socket vs. chest/strap, `optimize_generic()` High subsurf ceiling guard for `24k–29.9k`-quad external meshes, `_record_recent()` on `blocked` transitions, Windows `PermissionError` retry in `save_custom_style()`, and full back-angle AI / ComfyUI / Hunyuan3D adapters.
-
+- Smooth and dilate alpha edges on volumetric sculpts.
+- Give the `neck` cap socket more clearance from the chest and strap.
+- Guard the High subdivision ceiling in `optimize_generic()` for 24k–29.9k-quad meshes.
+- Retry Windows `PermissionError` in `save_custom_style()`.
+- Add back-angle AI, ComfyUI and Hunyuan3D adapters.

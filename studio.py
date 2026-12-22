@@ -13,10 +13,10 @@ from lib.storage import ROOT, STATE
 from lib.runtime import (DEBUG_ENV, DOWNLOAD, MCP_REQUIRED, blender, debug_enabled, render,
                          render_gate, settings, sync_live_blender)
 from lib.setup import format_preflight_lines, preflight, run_cli_setup
-from src.server import HOST, PORT, code_fingerprint, crew, serve
+from src.server import HOST, PORT, code_fingerprint, extension, serve
 
 URL = f"http://{HOST}:{PORT}"
-_DEBUG_COMMANDS = ("serve", "hud", "kickoff", "restart", "render")
+_DEBUG_COMMANDS = ("serve", "restart", "render")
 
 
 def health():
@@ -60,8 +60,8 @@ def stop_server():
     return not running()
 
 
-def start_hud(force_restart=False):
-    """Start the shared studio in the background for T3's preview pane."""
+def start_server(force_restart=False):
+    """Start the shared studio in the background."""
     current = health() or {}
     stale = current.get("fingerprint") != code_fingerprint()
     # An explicit --debug/--no-debug restarts a server running in the other mode.
@@ -83,7 +83,7 @@ def start_hud(force_restart=False):
             time.sleep(.1)
         else:
             raise SystemExit("Studio startup timed out")
-    print(URL + ("/hud/" if crew else "/"))
+    print(URL + extension.home)
 
 
 def add_debug_flags(parser, default):
@@ -108,47 +108,16 @@ def render_cli():
         print("Live Blender: " + ("scene opened" if live["synced"] else live["error"]))
 
 
-def crunch_cli(args):
-    """Report the queue or record a dispatch. Tasks are plain text for the orchestrator."""
-    if args.action == "enqueue":
-        return {"id": args.id, "queued": crew.enqueue(args.id, args.hat, args.task)}
-    if args.action == "claim":
-        return {"id": args.id, **crew.claim(args.id, args.cap)}
-    fields = ("id", "status", "hat", "task", "queued")
-    return [{key: entry[key] for key in fields} for entry in crew.agents()
-            if entry["hat"] or entry["queued"]]
-
-
 def main():
     """Route CLI operations. With no arguments, open the local studio."""
     parser = argparse.ArgumentParser(description=__doc__)
     add_debug_flags(parser, None)
     commands = parser.add_subparsers(dest="command")
-    names = ["serve", "restart", "stop", "render", "doctor"]
-    if crew:
-        names.extend(["hud", "kickoff"])
-    for name in names:
+    for name in ("serve", "restart", "stop", "render", "doctor"):
         sub = commands.add_parser(name)
         if name in _DEBUG_COMMANDS:
             add_debug_flags(sub, argparse.SUPPRESS)
-    if crew:
-        ids = [agent["id"] for agent in crew.ROSTER]
-        crunch = commands.add_parser("crunch", help="Queue and claim extra assignments by roster ID")
-        actions = crunch.add_subparsers(dest="action", required=True)
-        actions.add_parser("list", help="Show queued and claimed assignments")
-        queue = actions.add_parser("enqueue", help="Append one hat and task without starting work")
-        queue.add_argument("id", choices=ids)
-        queue.add_argument("hat", help="Temporary role, including any other specialty")
-        queue.add_argument("task")
-        start = actions.add_parser("claim", help="Mark the next task working when a real worker starts")
-        start.add_argument("id", choices=ids)
-        start.add_argument("--cap", type=int, default=crew.DEFAULT_CAP, help="Host slots including Pip (default %(default)s)")
-        status = commands.add_parser("status")
-        status.add_argument("id", choices=ids)
-        status.add_argument("state", choices=["idle", "working", "reviewing", "blocked", "done"])
-        status.add_argument("task")
-        status.add_argument("--verdict", default="")
-        status.add_argument("--reply", default="")
+    extension.add_commands(commands, add_debug_flags)
     setup = commands.add_parser("setup")
     setup.add_argument("--check", action="store_true")
     setup.add_argument("--json", action="store_true")
@@ -158,21 +127,10 @@ def main():
     if args.debug is not None:
         # The env var reaches the served process, including the detached daemon spawned below.
         os.environ[DEBUG_ENV] = "1" if args.debug else "0"
-    if args.command == "status":
-        return crew.update(args.id, args.state, args.task, args.verdict, args.reply)
-    if args.command == "crunch":
-        try:
-            print(json.dumps(crunch_cli(args), indent=2))
-        except ValueError as error:
-            crunch.error(str(error))
+    if extension.run_command(args, start_server):
         return
-    if args.command == "kickoff":
-        crew.reset()
-        return start_hud()
-    if args.command == "hud":
-        return start_hud()
     if args.command == "restart":
-        return start_hud(force_restart=True)
+        return start_server(force_restart=True)
     if args.command == "stop":
         print("Stopped" if stop_server() else "Not running")
         return
@@ -190,7 +148,7 @@ def main():
         return render_cli()
     print(URL, flush=True)
     if args.command is None:
-        start_hud()
+        start_server()
         webbrowser.open(URL)
         return
     try:

@@ -1,4 +1,4 @@
-"""Shared project paths and atomic JSON storage for simpFlow and the office."""
+"""Shared project paths and atomic JSON storage for simpFlow."""
 import json
 import os
 import time
@@ -10,7 +10,7 @@ STATE = ROOT / ".studio"
 
 
 def write_json(path, value):
-    """Publish complete snapshots so the HUD never reads partial JSON."""
+    """Publish complete snapshots so readers never see partial JSON."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp_name = None

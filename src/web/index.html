@@ -38,7 +38,7 @@
     </div>
     <div class="tools">
       <button type="button" id="openSetup" title="Setup &amp; readiness"><svg><use href="#checklist"/></svg>Setup<i id="setupDot" class="setupDot" aria-hidden="true" hidden></i></button>
-      <a id="officeLink" hidden href="/hud/" target="_blank" rel="noopener">Office <svg><use href="#external"/></svg></a>
+      <a id="extensionLink" hidden href="/" target="_blank" rel="noopener"><span></span> <svg><use href="#external"/></svg></a>
       <button type="button" id="openSettings"><svg><use href="#gear"/></svg>Settings <kbd>Ctrl ,</kbd></button>
     </div>
   </header>
@@ -106,7 +106,7 @@
             <small id="uploadStatus">Staged locally in browser — nothing is sent to Blender until Step 3.</small>
             <p id="sourceError" role="alert" hidden></p>
           </div>
-          <!-- Isolate subject panel (Noodle): filled by isolate.js when an image is loaded. -->
+          <!-- Isolate subject panel: filled by isolate.js when an image is loaded. -->
           <div class="group isoPanel" id="isolateMount" hidden></div>
 
           <div class="group">
@@ -218,7 +218,7 @@
             <small>Approval applies to this drawing. Editing colors, proportions, pockets, or notes reopens review.</small>
           </div>
 
-          <!-- Accessories card (Gizmo): owns #equipped and #capSocket. -->
+          <!-- Accessories card: owns #equipped and #capSocket. -->
           <div class="group accessories" id="accessories" aria-labelledby="accessoriesTitle">
             <span class="sectionLabel" id="accessoriesTitle">Accessories</span>
             <div class="accessoryRow" id="capAccessory">

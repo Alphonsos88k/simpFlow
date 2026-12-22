@@ -1,6 +1,6 @@
 # Studio charter
 
-Read this with [AGENTS.md](../AGENTS.md) and [PLAN.md](PLAN.md) at the start of each thread. These are durable project instructions. Record changes here so the next session can pick up the work.
+Read this with [PLAN.md](PLAN.md) at the start of each thread. These are durable project instructions. Record changes here so the next session can pick up the work.
 
 ## Direction
 
@@ -14,7 +14,7 @@ simpFlow is a local-first Blender character and scenic rendering studio. Start w
 
 ## Design and engineering
 
-Keep the main studio calm and readable. Prefer Tokyo Night and Monokai colors, bold filled buttons, restrained deco geometry and vector icons. Avoid glow and ornamental clutter. Keep the HUD distinct, charming and compact. Design low-resolution Japanese-inspired animal mascots with walk cycles, desk poses, tiny accessories, visible job titles and task-based dialogue. Pip is a Bernese mountain dog, Koda a Highland cow and Prism a parrot. The cast draws from 33 original species: Bernese mountain dog, barn owl, red panda, lop-eared bunny, raccoon, fox, badger, ferret, parrot, otter, Highland cow, hedgehog, Shiba Inu, cat, squirrel, mouse, duck, tortoise, pug, frog, capybara, penguin, axolotl, koala, sloth, alpaca, hamster, platypus, Siberian husky, Alaskan malamute, bulldog, bull and bear. Preserve the 20 IDs in [the roster](../.studio/agents.json).
+Keep the main studio calm and readable. Prefer Tokyo Night and Monokai colors, bold filled buttons, restrained deco geometry and vector icons. Avoid glow and ornamental clutter.
 
 Prefer legible code. Document functions at their headers, comment non-obvious constraints, and separate host services from embedded Blender code. Python and dependency-free browser code suffice for Phase 0. Evaluate React when the branch editor needs it. Measure runtime and VRAM before choosing model deployment.
 

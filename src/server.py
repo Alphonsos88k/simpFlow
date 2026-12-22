@@ -8,6 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Lock, Thread
 from urllib.parse import parse_qs, urlsplit
 
+from lib.extensions import load_extension
 from lib.storage import ROOT, STATE, read_json, write_json
 from lib.runtime import (
     DEFAULT, DOWNLOAD, MCP_REQUIRED, OUTPUT, RUNTIME_DEFAULTS, RUNTIME_SETTINGS, SETTINGS, SOURCE,
@@ -25,11 +26,7 @@ from lib.setup import (
     set_setup_dismissed,
 )
 
-# A checkout can run the studio alone or host the optional local office alongside it.
-if (ROOT / "studio_hud" / "__init__.py").is_file():
-    from studio_hud import crew, office
-else:
-    crew = office = None
+extension = load_extension()
 
 HOST = "127.0.0.1"
 PORT = 8765
@@ -53,25 +50,24 @@ _EXPORT_MIME = {
 _BODY_LIMITS = {
     "/api/upload": 24 * 1024 * 1024,
     "/api/upload-mesh": 66 * 1024 * 1024,
-    # Employee configs: four 200-name exclude lists of up to 80 characters each.
-    "/api/office": 128 * 1024,
     # Subject isolation: up to 200 keep and 200 drop circles of three floats each.
     "/api/isolate": 64 * 1024,
+    **extension.body_limits,
 }
 _UPLOAD_ROUTE_RE = re.compile(r"/uploads/([0-9a-f]{16}\.(png|jpe?g|webp))")
 HOSTS = {f"{host}:{PORT}" for host in (HOST, "localhost")}
 _FINGERPRINT_FILES = (
     "src/server.py",
     "lib/storage.py",
+    "lib/extensions.py",
     "lib/runtime.py",
     "lib/locking.py",
     "lib/style_compiler.py",
     "lib/mcp_client.py",
     "lib/setup.py",
     "lib/reconstruct.py",
+    *extension.files,
 )
-if office is not None:
-    _FINGERPRINT_FILES += ("studio_hud/crew.py", "studio_hud/office.py")
 lock = Lock()
 # One isolation at a time: each request already has its own thread, this just caps CPU use.
 isolate_lock = Lock()
@@ -179,7 +175,7 @@ def studio():
     binary = blender()
     debug = debug_enabled()
     return dict(
-        officeAvailable=office is not None,
+        extension=extension.link,
         debug=debug,
         renderNeedsMcp=not debug,
         blender=binary,
@@ -246,7 +242,7 @@ class Handler(BaseHTTPRequestHandler):
     """Serve only known project pages and endpoints."""
 
     def log_request(self, code="-", size="-"):
-        """Avoid logging a new line every second for successful HUD polls."""
+        """Avoid logging a new line every second for successful status polls."""
         if int(code) >= 400:
             super().log_request(code, size)
 
@@ -264,16 +260,14 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
-        """Restrict assets to the two public frontend directories."""
+        """Restrict assets to the public frontend directory."""
         if self.headers.get("Host") not in HOSTS:
             return self.send_error(403)
         path = urlsplit(self.path).path
-        if crew is not None and path == "/api/agents":
-            return self.send(crew.agents())
+        if extension.get(self, path):
+            return
         if path == "/api/studio":
             return self.send(studio())
-        if office is not None and path == "/api/office":
-            return self.send({"config": office.load()})
         if path == "/api/setup":
             return self.send(preflight())
         if path == "/api/health":
@@ -323,16 +317,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_error(404)
         if path == "/favicon.ico":
             return self.send(b"", "image/x-icon", 204)
-        if office is None and (path == "/hud" or path.startswith("/hud/")):
-            return self.send_error(404)
-        if path == "/hud":
-            self.send_response(302)
-            self.send_header("Location", "/hud/")
-            self.end_headers()
-            return
-        prefix = "/hud/" if path.startswith("/hud/") else "/"
-        root = ROOT / ("studio_hud" if prefix == "/hud/" else "src") / "web"
-        name = path[len(prefix):] or "index.html"
+        root = ROOT / "src" / "web"
+        name = path[1:] or "index.html"
         if name and all(c.isalnum() or c in ".-_" for c in name):
             asset = root / name
             if asset.resolve().parent == root.resolve() and asset.suffix in TYPES and asset.is_file():
@@ -463,11 +449,8 @@ class Handler(BaseHTTPRequestHandler):
                 from lib.mcp_client import push_scene_to_blender
                 return self.send(push_scene_to_blender(cfg, blend_path))
 
-            if office is not None and self.path == "/api/office":
-                # Employee configs never touch render state, so they stay available during renders.
-                if not isinstance(value, dict) or set(value) != {"config"}:
-                    raise ValueError('Expected {"config": {...}} or {"config": null}')
-                return self.send({"config": office.save(value["config"])})
+            if extension.post(self, self.path, value):
+                return
 
             if self.path == "/api/styles/compile":
                 compiled = _compile_style_from_payload(value, allow_precompiled=False)
@@ -552,9 +535,8 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def serve():
-    """Generate a fresh session cast and serve until interrupted."""
-    if crew is not None:
-        crew.randomize_cast()
+    """Serve until interrupted."""
+    extension.on_serve()
     with ThreadingHTTPServer((HOST, PORT), Handler) as server:
         server.serve_forever()
 
