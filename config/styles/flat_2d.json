@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "name": "Flat Fake-3D",
+  "category": "Stylized",
+  "render": { "resolution": 864, "samples": 8, "seed": 73, "exposure": 0.0 },
+  "camera": { "scale": 5.05, "target_z": 1.74, "elevation": 9.0 },
+  "set": {
+    "sweep": "#2b3348",
+    "arch": "#3d4966",
+    "trim": "#ffd27d",
+    "stone": "#cfd6e6",
+    "base": "#202638"
+  },
+  "lights": [
+    { "name": "Key", "position": [-4.0, -4.5, 6.0], "size": 7.0, "power": 520, "color": "#ffffff" },
+    { "name": "Fill", "position": [4.0, -4.5, 6.0], "size": 7.0, "power": 520, "color": "#ffffff" },
+    { "name": "Rim", "position": [0.0, 2.8, 6.0], "size": 7.0, "power": 460, "color": "#ffffff" }
+  ],
+  "world": [0.25, 0.28, 0.36],
+  "shading": { "mode": "flat" }
+}

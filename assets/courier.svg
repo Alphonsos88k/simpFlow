@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 410">
+  <title>Parcel Post • front elevation</title>
+  <ellipse cx="160" cy="373" rx="130" ry="15" fill="#233451" opacity=".18"/>
+  <g id="orange" fill="#ff9a36">
+    <ellipse cx="113" cy="357" rx="40" ry="19"/><ellipse cx="207" cy="357" rx="40" ry="19"/>
+  </g>
+  <g fill="#233451">
+    <ellipse transform="rotate(16 51 229)" cx="51" cy="229" rx="23" ry="73"/>
+    <ellipse transform="rotate(-16 269 229)" cx="269" cy="229" rx="23" ry="73"/>
+  </g>
+  <ellipse id="ink" cx="160" cy="206" rx="109" ry="150" fill="#233451"/>
+  <path id="cream" fill="#fff1d5" d="M160 114C95 67 55 149 95 193C48 334 272 334 225 193C265 149 225 67 160 114Z"/>
+  <g fill="#11142a"><ellipse cx="123" cy="152" rx="13" ry="17"/><ellipse cx="197" cy="152" rx="13" ry="17"/></g>
+  <g fill="white"><circle cx="120" cy="146" r="5"/><circle cx="194" cy="146" r="5"/></g>
+  <ellipse cx="160" cy="174" rx="21" ry="12" fill="#ff9a36"/>
+  <path id="leather" fill="#8f4933" d="M51 202L57 185L251 253V270Z"/>
+  <rect x="190" y="245" width="75" height="63" rx="10" fill="#8f4933"/>
+  <g id="accent" fill="#e24936">
+    <rect x="190" y="245" width="75" height="33" rx="7"/>
+    <ellipse cx="160" cy="61" rx="88" ry="42"/><ellipse cx="160" cy="84" rx="79" ry="10"/>
+  </g>
+  <circle cx="160" cy="56" r="18" fill="#ff9a36"/><path fill="#fff1d5" d="M147 49h26v15h-26z"/>
+  <circle cx="227" cy="278" r="7" fill="#ff9a36"/>
+</svg>

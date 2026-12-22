@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "name": "Comic Ink Pop",
+  "category": "Stylized",
+  "render": { "resolution": 864, "samples": 16, "seed": 73, "exposure": 0.1 },
+  "camera": { "scale": 5.05, "target_z": 1.74, "elevation": 9.0 },
+  "set": {
+    "sweep": "#1f2e63",
+    "arch": "#ff4da6",
+    "trim": "#ffd84d",
+    "stone": "#f2f5ff",
+    "base": "#141d40"
+  },
+  "lights": [
+    { "name": "Key", "position": [-3.6, -4.5, 6.2], "size": 0.9, "power": 860, "color": "#ffe45e" },
+    { "name": "Fill", "position": [4.2, -3.2, 3.6], "size": 3.8, "power": 420, "color": "#38e8ff" },
+    { "name": "Rim", "position": [1.6, 2.3, 5.2], "size": 1.0, "power": 980, "color": "#ff4fb8" }
+  ],
+  "world": [0.22, 0.26, 0.38],
+  "shading": { "mode": "comic", "outline": 0.028 }
+}

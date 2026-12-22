@@ -1,0 +1,175 @@
+/* ? tips. Owner: Clover. A small round marker beside each setting's label, and one crisp
+   fixed bubble lifted into the top layer: dark surface, 1px border, small caret, no glow. */
+
+.helpLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* In stacked fields the wrapper replaces the label span; keep it hugging its text. */
+.field > .helpLabel {
+  align-self: flex-start;
+}
+
+.helpLabel > .pocketName,
+.helpLabel > .helpText {
+  min-width: 0;
+}
+
+.helpText {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.helpQ {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 15px;
+  height: 15px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--muted);
+  font: 600 9.5px/1 var(--mono);
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: help;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  transition: color .1s ease, border-color .1s ease, background-color .1s ease;
+}
+
+.helpQ:hover,
+.helpQ[data-open] {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--panel));
+}
+
+.helpQ:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Bigger hit area on touch screens without growing the visible dot. */
+@media (pointer: coarse) {
+  .helpQ {
+    position: relative;
+  }
+  .helpQ::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
+  }
+}
+
+.helpQ-after {
+  margin-left: 6px;
+  align-self: center;
+}
+
+.helpDescs {
+  display: none;
+}
+
+/* The bubble. Popover UA styles are reset so only these rules decide where it sits. */
+.helpBubble {
+  position: fixed;
+  inset: auto;
+  left: 0;
+  top: 0;
+  margin: 0;
+  z-index: 2147483000;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(320px, calc(100vw - 16px));
+  padding: 9px 11px 8px;
+  overflow: visible;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgb(0 0 0 / .38);
+  font: 12px/1.45 "Inter", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  text-align: left;
+  white-space: normal;
+  pointer-events: auto;
+}
+
+/* Without popover support the bubble toggles [hidden]; with it, the UA hides closed popovers. */
+.helpBubble[hidden] {
+  display: none;
+}
+
+.helpBubble p {
+  margin: 0;
+}
+
+/* Art-deco title: small caps, wide tracking, a hairline double rule beneath. */
+.helpBubbleTitle {
+  padding-bottom: 5px;
+  margin-bottom: 6px !important;
+  border-bottom: 3px double var(--line);
+  color: var(--accent);
+  font: 600 10px/1.3 var(--mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.helpBubbleText {
+  color: var(--text);
+}
+
+.helpBubbleMeta {
+  margin-top: 7px !important;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font: 11px/1.4 var(--mono);
+}
+
+.helpBubbleMeta::before {
+  content: "◆ ";
+  color: var(--warn);
+  font-size: 8px;
+  vertical-align: 1px;
+}
+
+/* Caret: a rotated square sharing the bubble's surface and border. */
+.helpCaret {
+  position: absolute;
+  left: var(--caret, 50%);
+  width: 9px;
+  height: 9px;
+  margin-left: -5px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  transform: rotate(45deg);
+}
+
+.helpBubble[data-side="top"] .helpCaret {
+  bottom: -5px;
+  border-top: 0;
+  border-left: 0;
+}
+
+.helpBubble[data-side="bottom"] .helpCaret {
+  top: -5px;
+  border-bottom: 0;
+  border-right: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .helpBubble:popover-open {
+    animation: helpIn .1s ease-out;
+  }
+  @keyframes helpIn {
+    from { opacity: 0; }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "name": "Retro Flat-Faceted",
+  "category": "Stylized",
+  "render": { "resolution": 864, "samples": 16, "seed": 73, "exposure": 0.05 },
+  "camera": { "scale": 5.05, "target_z": 1.74, "elevation": 9.0 },
+  "set": {
+    "sweep": "#1c2240",
+    "arch": "#364596",
+    "trim": "#ffbe3b",
+    "stone": "#4c5678",
+    "base": "#12162b"
+  },
+  "lights": [
+    { "name": "Key", "position": [-3.8, -4.4, 6.0], "size": 2.4, "power": 760, "color": "#ff6bc1" },
+    { "name": "Fill", "position": [4.2, -3.0, 3.6], "size": 3.6, "power": 520, "color": "#3df0ff" },
+    { "name": "Rim", "position": [1.4, 2.4, 5.2], "size": 2.0, "power": 880, "color": "#ffe259" }
+  ],
+  "world": [0.10, 0.12, 0.22],
+  "shading": { "mode": "retro" }
+}

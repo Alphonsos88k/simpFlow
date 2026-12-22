@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "name": "Pastel Plush / Vinyl",
+  "category": "Stylized",
+  "render": { "resolution": 864, "samples": 16, "seed": 73, "exposure": 0.1 },
+  "camera": { "scale": 5.05, "target_z": 1.74, "elevation": 9.0 },
+  "set": {
+    "sweep": "#d9ccf0",
+    "arch": "#ffd4c2",
+    "trim": "#b8f2df",
+    "stone": "#f7f3fa",
+    "base": "#a998c9"
+  },
+  "lights": [
+    { "name": "Key", "position": [-4.0, -4.5, 5.9], "size": 5.0, "power": 620, "color": "#fff3eb" },
+    { "name": "Fill", "position": [4.4, -3.2, 3.8], "size": 6.0, "power": 440, "color": "#d1f5ea" },
+    { "name": "Rim", "position": [1.5, 2.4, 5.2], "size": 3.4, "power": 720, "color": "#f0d9ff" }
+  ],
+  "world": [0.42, 0.38, 0.44],
+  "shading": { "mode": "pastel", "sheen": 0.75, "subsurface": 0.14 }
+}

@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Courier · simpFlow</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./help.css">
+  <link rel="stylesheet" href="./isolate.css">
+  <script defer src="./direction.js"></script>
+  <script defer src="./inspiration.js"></script>
+  <script defer src="./isolate.js"></script>
+  <script defer src="./setup.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./help.js"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></symbol>
+    <symbol id="gear" viewBox="0 0 24 24"><path d="M10 2h4l.6 2.5 2.5 1.4 2.4-.7 2 3.5-1.8 1.8v3l1.8 1.8-2 3.5-2.4-.7-2.5 1.4L14 22h-4l-.6-2.5-2.5-1.4-2.4.7-2-3.5 1.8-1.8v-3L2.5 8.7l2-3.5 2.4.7 2.5-1.4z"/><circle cx="12" cy="12" r="3.5"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M6 18 18 6H7m11 0v11"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></symbol>
+    <symbol id="downloadIcon" viewBox="0 0 24 24"><path d="M12 4v12m0 0-5-5m5 5 5-5M4 19h16"/></symbol>
+    <symbol id="camera" viewBox="0 0 24 24"><path d="M4 6.5h3l2-3h6l2 3h3q2 0 2 2V18q0 2-2 2H4q-2 0-2-2V8.5q0-2 2-2Z"/><circle cx="12" cy="13" r="4"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="photo" viewBox="0 0 24 24"><rect x="2.5" y="3.5" width="19" height="17"/><circle cx="8" cy="9" r="1.5"/><path d="m21 15-5-5L6 20"/></symbol>
+    <symbol id="plug" viewBox="0 0 24 24"><path d="M9 2v5m6-5v5M6 7h12v4a6 6 0 0 1-12 0zm6 10v5"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="checklist" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17"/></symbol>
+  </svg>
+
+  <header>
+    <a class="brand" href="#studio">simp<b>Flow</b></a>
+    <div class="project">
+      <input id="projectName" type="text" aria-label="Project name" value="Courier" placeholder="Project name" maxlength="64">
+      <small>Local project</small>
+    </div>
+    <div class="tools">
+      <button type="button" id="openSetup" title="Setup &amp; readiness"><svg><use href="#checklist"/></svg>Setup<i id="setupDot" class="setupDot" aria-hidden="true" hidden></i></button>
+      <a id="officeLink" hidden href="/hud/" target="_blank" rel="noopener">Office <svg><use href="#external"/></svg></a>
+      <button type="button" id="openSettings"><svg><use href="#gear"/></svg>Settings <kbd>Ctrl ,</kbd></button>
+    </div>
+  </header>
+
+  <div id="error" role="alert" hidden><span id="errorText"></span><button type="button" id="retry">Reconnect</button></div>
+
+  <div class="shell">
+    <aside>
+      <div class="railTitle">Steps <button type="button" id="collapse" aria-label="Collapse steps" title="Toggle steps (Ctrl+B)">«</button></div>
+      <nav id="steps" aria-label="Steps">
+        <a href="#inspiration" title="Inspiration (Alt+1)"><i></i><em>01</em><span>Inspiration<small id="inputState">Checking</small></span></a>
+        <a href="#direction" title="Creative direction (Alt+2)"><i></i><em>02</em><span>Creative direction<small id="artState">Checking</small></span></a>
+        <a href="#studio" title="Blender studio (Alt+3)"><i></i><em>03</em><span>Blender studio<small id="renderState">Checking</small></span></a>
+      </nav>
+      <div class="railBottom"><small>Workspace</small>Local only<br>Courier template</div>
+    </aside>
+
+    <main>
+      <div class="heading">
+        <div><small id="stepNo"></small><h1 id="title"></h1></div>
+        <div class="services soft-bevel" role="status">
+          <button type="button" id="serviceBlender" data-menu="blender">
+            <span class="led-socket" aria-hidden="true"><i class="led"></i></span>
+            <span id="runtime">Checking Blender</span>
+          </button>
+          <button type="button" id="serviceMcp" data-menu="connection">
+            <span class="led-socket" aria-hidden="true"><i class="led"></i></span>
+            <span id="mcpBadge">Blender MCP · Off</span>
+          </button>
+        </div>
+      </div>
+
+      <section id="appMcpWall" class="appMcpWall" aria-labelledby="appMcpWallTitle" hidden>
+        <div class="appMcpWallCard">
+          <span class="mcpGateMark" aria-hidden="true"><svg><use href="#plug"/></svg></span>
+          <h2 id="appMcpWallTitle">Blender MCP setup required</h2>
+          <p id="appMcpWallText">simpFlow needs Blender and its local MCP add-on connected before you can use the studio.</p>
+          <p id="appMcpWallStatus" class="mcpGateStatus" role="status" aria-live="polite"></p>
+          <div class="btnRow">
+            <button type="button" id="appMcpWallSetup" class="primary">Open Studio Setup</button>
+            <button type="button" id="appMcpWallLaunch">Open Blender</button>
+          </div>
+          <button type="button" id="appMcpWallSettings" class="linkButton">Blender MCP settings</button>
+        </div>
+      </section>
+
+      <section class="step" id="inspiration" hidden>
+        <div class="viewer">
+          <div class="bar"><svg><use href="#photo"/></svg>Reference<span id="sourceName"></span></div>
+          <div class="stage paper"><canvas id="sourceCanvas" aria-label="Pick a color from the illustration"></canvas></div>
+          <div class="caption">Click the image to sample a color for the cap and bag flap.</div>
+        </div>
+        <div class="inspector">
+          <h2>Source &amp; brief</h2>
+          <div class="group">
+            <p>Upload an image to sculpt in 3D or guide the courier template.</p>
+            <input id="sourceFile" type="file" hidden>
+            <div class="btnRow">
+              <button type="button" id="pickFile">Choose image</button>
+              <button type="button" id="useSample">Use courier sample</button>
+            </div>
+            <input id="meshFile" type="file" accept=".glb,.gltf,.obj" hidden>
+            <button type="button" id="pickMesh">Import 3D mesh (.glb/.obj)</button>
+            <button type="button" id="clearSource" hidden>Remove staged file</button>
+            <small id="uploadStatus">Staged locally in browser — nothing is sent to Blender until Step 3.</small>
+            <p id="sourceError" role="alert" hidden></p>
+          </div>
+          <!-- Isolate subject panel (Noodle): filled by isolate.js when an image is loaded. -->
+          <div class="group isoPanel" id="isolateMount" hidden></div>
+
+          <div class="group">
+            <div class="line">
+              <label for="sampleColorHex">Sampled accent</label>
+              <div class="colorPair">
+                <input type="color" id="sampleColorPicker" aria-label="Sampled accent color picker">
+                <input type="text" id="sampleColorHex" class="hexInput" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Sampled accent hex">
+              </div>
+            </div>
+            <label for="prompt">Direction notes</label>
+            <textarea id="prompt" class="soft-inset" rows="3" maxlength="1000" placeholder="What should change?"></textarea>
+            <div class="grid2">
+              <label class="field">
+                <span>Style</span>
+                <select id="inspirationStyle"></select>
+              </label>
+              <label class="field">
+                <span>Detail</span>
+                <select id="inspirationDetail">
+                  <option value="Low">Low · 1K</option>
+                  <option value="Medium">Medium · 2K</option>
+                  <option value="High">High · 4K</option>
+                </select>
+              </label>
+            </div>
+            <div id="inspirationStyleMount">
+              <div id="customStyleBox" class="customStylePanel" hidden>
+                <label class="field">
+                  <span>Describe custom style</span>
+                  <textarea id="customStylePrompt" class="soft-inset" maxlength="600" rows="2" placeholder="Describe lighting, shader, and mood (e.g. 'pastel claymation toy with warm rim light')…"></textarea>
+                </label>
+                <div class="line">
+                  <span class="sectionLabel">Preview</span>
+                  <button type="button" id="previewCustomStyle" class="btnSm">Preview style</button>
+                </div>
+                <div id="customStylePreview" class="compiledPreview">Describe a look and click Preview style.</div>
+                <div class="pathRow">
+                  <input type="text" id="customStyleName" maxlength="64" placeholder="Preset name…" aria-label="Custom style preset name">
+                  <button type="button" id="saveCustomStyle" class="btnSm">Save preset</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="actions"><a class="primary" href="#direction">Review drawing →</a></div>
+        </div>
+      </section>
+
+      <section class="step" id="direction" hidden>
+        <div class="viewer">
+          <div class="bar"><svg><use href="#layers"/></svg><b id="drawingTitle" class="barTitle">Courier</b> <span id="drawingMeta">2D · Front</span></div>
+          <div id="pivotPreviewStrip" class="pivotPreviewStrip" hidden></div>
+          <div class="stage paper" id="drawing" data-view="courier"></div>
+          <div id="paletteStrip" class="paletteStrip" role="group" aria-label="Colours sampled from the inspiration image" hidden></div>
+          <div class="caption" id="notes">Adjust the five colors and proportions before rendering.</div>
+        </div>
+        <div class="inspector">
+          <h2>Character direction</h2>
+          <div class="group" id="swatches"></div>
+          <div class="group">
+            <span class="sectionLabel">Proportions</span>
+            <div class="sliderField">
+              <div class="line"><label for="widthScale">Width scale</label><code id="widthScaleVal">1.00×</code></div>
+              <input type="range" id="widthScale" min="0.75" max="1.35" step="0.05" value="1">
+            </div>
+            <div class="sliderField">
+              <div class="line"><label for="heightScale">Height scale</label><code id="heightScaleVal">1.00×</code></div>
+              <input type="range" id="heightScale" min="0.75" max="1.35" step="0.05" value="1">
+            </div>
+          </div>
+
+          <div class="group">
+            <div class="line">
+              <span class="sectionLabel">Direction pockets</span>
+              <span class="eitherOrBadge">EITHER / OR</span>
+            </div>
+
+            <div id="tweakPocket" class="pocket" data-pocket="tweak">
+              <div class="pocketHead">
+                <span class="pocketTitle">Style Tweak</span>
+                <button type="button" class="btnSm" id="clearTweak">Clear</button>
+              </div>
+              <small id="tweakStatus" class="pocketStatus">No tweak images staged.</small>
+              <div id="tweakList" class="pocketGrid"></div>
+              <input id="tweakFiles" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
+              <button type="button" class="btnSm" id="addTweak">+ Add tweak images</button>
+            </div>
+
+            <div id="pivotPocket" class="pocket" data-pocket="pivot">
+              <div class="pocketHead">
+                <span class="pocketTitle">Pivot Folder</span>
+                <button type="button" class="btnSm" id="clearPivot">Clear</button>
+              </div>
+              <small id="pivotStatus" class="pocketStatus">No pivot images staged.</small>
+              <div id="pivotList" class="pocketGrid"></div>
+              <input id="pivotFiles" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
+              <button type="button" class="btnSm" id="addPivot">+ Add pivot images</button>
+            </div>
+          </div>
+
+          <div class="group">
+            <label for="directionNotes">Direction notes</label>
+            <textarea id="directionNotes" class="soft-inset" rows="2" maxlength="1000" placeholder="Notes sent to recipe.json…"></textarea>
+            <div class="btnRow paletteActions">
+              <button type="button" id="resetPalette">Restore defaults</button>
+              <button type="button" id="resamplePalette" class="resampleBtn" hidden>Re-sample from image</button>
+            </div>
+            <small>Approval applies to this drawing. Editing colors, proportions, pockets, or notes reopens review.</small>
+          </div>
+
+          <!-- Accessories card (Gizmo): owns #equipped and #capSocket. -->
+          <div class="group accessories" id="accessories" aria-labelledby="accessoriesTitle">
+            <span class="sectionLabel" id="accessoriesTitle">Accessories</span>
+            <div class="accessoryRow" id="capAccessory">
+              <div class="accessoryHead">
+                <label for="equipped" class="accessoryName">Courier cap</label>
+                <input type="checkbox" id="equipped" role="switch" aria-describedby="capHint capSourceNote">
+              </div>
+              <small id="capHint" class="accessoryHint">A rigid hat that snaps onto the head. Colored by the Cap &amp; highlight swatch.</small>
+              <label class="field accessorySocket">
+                <span>Attach to</span>
+                <select id="capSocket">
+                  <option value="head_top">Top of head</option>
+                  <option value="neck">Neck</option>
+                  <option value="hand_L">Left hand</option>
+                  <option value="hand_R">Right hand</option>
+                </select>
+              </label>
+              <small id="capSourceNote" class="accessoryNote" hidden>Off by default for uploaded images and meshes. Switch it on to add it.</small>
+            </div>
+          </div>
+          <div class="actions"><button type="button" class="primary" id="approve">Approve &amp; continue →</button></div>
+        </div>
+      </section>
+
+      <section class="step" id="studio" hidden>
+        <div class="viewer">
+          <div class="bar">
+            <svg><use href="#photo"/></svg>Render result<span id="dimensions"></span>
+            <a id="downloadRender" class="iconLink" title="Download rendered image" aria-label="Download rendered image" hidden download><svg><use href="#downloadIcon"/></svg></a>
+            <button type="button" id="expandPreview" title="Enlarge render" aria-label="Enlarge render" hidden><svg><use href="#expand"/></svg></button>
+          </div>
+          <div class="stage"><p id="hint">No render yet</p><img id="image" alt="Last Blender render" hidden></div>
+          <div class="caption" id="message" role="status"></div>
+        </div>
+
+        <form id="controls" class="inspector">
+          <h2>Scene</h2>
+          <fieldset id="options" disabled>
+            <div class="ctrlCol">
+            <details class="ctrlSection" open>
+              <summary>Source &amp; Style</summary>
+              <div class="ctrlBody">
+                <label class="field">
+                  <span>3D Source</span>
+                  <select id="sourceMode">
+                    <option value="courier">Built-in Courier demo</option>
+                    <option value="image_sculpt">Uploaded image → 3D Sculpt</option>
+                    <option value="mesh_import">Imported 3D mesh (.glb/.obj)</option>
+                    <option value="ai_endpoint">Local 3D AI endpoint</option>
+                  </select>
+                </label>
+                <small id="activeSourceTag" class="sourceTag">Source: Built-in Courier demo</small>
+                <label class="field">
+                  <span>Style</span>
+                  <select id="style"></select>
+                </label>
+                <div id="studioStyleMount"></div>
+                <label class="field">
+                  <span>Detail</span>
+                  <select id="detail">
+                    <option value="Low">Low · 1K</option>
+                    <option value="Medium">Medium · 2K</option>
+                    <option value="High">High · 4K</option>
+                  </select>
+                </label>
+              </div>
+            </details>
+
+            <details class="ctrlSection" open>
+              <summary>Output &amp; Clarity</summary>
+              <div class="ctrlBody">
+                <label class="field">
+                  <span>Resolution preset</span>
+                  <select id="resPreset">
+                    <option value="512">512 × 512</option>
+                    <option value="864" selected>864 × 864 · Default</option>
+                    <option value="1024">1024 × 1024 · 1K</option>
+                    <option value="1920x1080">1920 × 1080 · 1080p HD</option>
+                    <option value="1080x1920">1080 × 1920 · 9:16</option>
+                    <option value="2048x2048">2048 × 2048 · 2K</option>
+                    <option value="2560x1440">2560 × 1440 · QHD</option>
+                    <option value="3840x2160">3840 × 2160 · 4K UHD</option>
+                    <option value="2160x3840">2160 × 3840 · 4K Portrait</option>
+                    <option value="4096x4096">4096 × 4096 · 4K Master</option>
+                    <option value="custom">Custom W × H…</option>
+                  </select>
+                </label>
+                <div class="resRow">
+                  <label class="field">
+                    <span>Width</span>
+                    <input type="number" id="resX" min="256" max="4096" step="1" value="864" required>
+                  </label>
+                  <button type="button" id="swapRes" title="Swap width and height" aria-label="Swap width and height">⇄</button>
+                  <label class="field">
+                    <span>Height</span>
+                    <input type="number" id="resY" min="256" max="4096" step="1" value="864" required>
+                  </label>
+                </div>
+                <label class="field">
+                  <span>Quality preset</span>
+                  <select id="qualityPreset">
+                    <option value="draft">Draft · Fast</option>
+                    <option value="balanced" selected>Balanced</option>
+                    <option value="high">High Clarity</option>
+                    <option value="ultra">Ultra · 4K Master</option>
+                  </select>
+                </label>
+                <div class="grid2">
+                  <label class="field">
+                    <span>Engine</span>
+                    <select id="engine">
+                      <option value="cycles_cpu">Cycles · CPU</option>
+                      <option value="cycles_optix">Cycles · GPU (OptiX)</option>
+                      <option value="cycles_cuda">Cycles · GPU (CUDA)</option>
+                      <option value="eevee">EEVEE · Fast</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>Format</span>
+                    <select id="outputFormat">
+                      <option value="PNG">PNG</option>
+                      <option value="PNG16">PNG16</option>
+                      <option value="WEBP">WEBP</option>
+                      <option value="JPEG">JPEG</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="grid2">
+                  <label class="field">
+                    <span>Samples</span>
+                    <input type="number" id="samples" min="1" max="512" step="1" value="32" required>
+                  </label>
+                  <label class="field">
+                    <span>Max Bounces</span>
+                    <input type="number" id="maxBounces" min="1" max="16" step="1" value="6" required>
+                  </label>
+                </div>
+                <label class="line">OIDN Denoise<input type="checkbox" id="denoise" role="switch" checked></label>
+                <div class="grid2">
+                  <label class="field">
+                    <span>Adaptive Noise</span>
+                    <input type="number" id="adaptiveThreshold" min="0.001" max="0.1" step="0.001" value="0.02" required>
+                  </label>
+                  <label class="field">
+                    <span>Crispness</span>
+                    <input type="number" id="sharpen" min="0" max="1" step="0.05" value="0.1" required>
+                  </label>
+                </div>
+                <div class="grid2">
+                  <label class="field">
+                    <span>Color Look</span>
+                    <select id="colorLook">
+                      <option value="None">None</option>
+                      <option value="Low Contrast">Low Contrast</option>
+                      <option value="Medium Contrast">Medium Contrast</option>
+                      <option value="Medium High Contrast">Medium High Contrast</option>
+                      <option value="High Contrast">High Contrast</option>
+                      <option value="Very High Contrast">Very High Contrast</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>Exposure (EV)</span>
+                    <input type="number" id="exposure" min="-3" max="3" step="0.05" value="0" required>
+                  </label>
+                </div>
+              </div>
+            </details>
+            </div>
+
+            <div class="ctrlCol">
+            <details class="ctrlSection" open>
+              <summary>Camera &amp; Lens</summary>
+              <div class="ctrlBody">
+                <div class="line"><label for="angle"><svg><use href="#camera"/></svg>Camera yaw</label><span class="unitInput"><input type="number" id="angle" min="-180" max="180" step="1" required><span>°</span></span></div>
+                <input type="range" id="slider" min="-180" max="180" step="1" aria-label="Camera yaw slider">
+                <div class="ticks">
+                  <button type="button" data-angle="-90">Left</button>
+                  <button type="button" data-angle="0">Front</button>
+                  <button type="button" data-angle="90">Right</button>
+                  <button type="button" data-angle="180">Back</button>
+                </div>
+                <div class="grid2">
+                  <label class="field">
+                    <span>Elevation (°)</span>
+                    <input type="number" id="elevation" min="-20" max="45" step="1" value="9" required>
+                  </label>
+                  <label class="field">
+                    <span id="cameraScaleLabel">Zoom / Scale</span>
+                    <input type="number" id="cameraScale" min="2.5" max="8.5" step="0.05" value="5.05" required>
+                  </label>
+                </div>
+                <div class="grid2">
+                  <label class="field">
+                    <span>Lens Type</span>
+                    <select id="cameraType">
+                      <option value="ortho">Orthographic</option>
+                      <option value="persp">Perspective</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>Focal Length (mm)</span>
+                    <input type="number" id="focalLength" min="24" max="135" step="1" value="50" aria-describedby="lensHint" required>
+                  </label>
+                </div>
+                <small id="lensHint" class="lensHint"></small>
+                <label class="line" id="dofEnabledRow">Depth of Field<input type="checkbox" id="dofEnabled" role="switch" aria-describedby="lensHint"></label>
+                <label class="line" id="dofFstopRow">Aperture (f-stop)<input type="number" id="dofFstop" min="1.4" max="16" step="0.1" value="4.0" required></label>
+              </div>
+            </details>
+
+            <details class="ctrlSection">
+              <summary>Lighting &amp; Stage</summary>
+              <div class="ctrlBody">
+                <div class="grid2">
+                  <label class="field">
+                    <span>Key Intensity</span>
+                    <input type="number" id="lightIntensity" min="0.25" max="2.5" step="0.05" value="1" required>
+                  </label>
+                  <label class="field">
+                    <span>Rim Boost</span>
+                    <input type="number" id="rimIntensity" min="0" max="3" step="0.05" value="1" required>
+                  </label>
+                </div>
+                <label class="line">Light Rotation (°)<span class="unitInput"><input type="number" id="lightYaw" min="-180" max="180" step="5" value="0" required><span>°</span></span></label>
+                <label class="field">
+                  <span>Background</span>
+                  <select id="backgroundMode">
+                    <option value="studio">Studio arch (style default)</option>
+                    <option value="solid">Solid color</option>
+                    <option value="gradient">Studio gradient</option>
+                    <option value="image">Custom image</option>
+                    <option value="transparent">Transparent (alpha)</option>
+                  </select>
+                </label>
+                <div id="bgPresetRow" class="bgPresets" role="group" aria-label="Background color presets" hidden>
+                  <button type="button" class="bgPresetChip" data-bg-bottom="#1b2030" data-bg-top="#0f1320">
+                    <i class="bgChipSwatch" style="background:linear-gradient(to top,#1b2030,#0f1320)" aria-hidden="true"></i>
+                    <span>Obsidian</span>
+                  </button>
+                  <button type="button" class="bgPresetChip" data-bg-bottom="#e8e0d2" data-bg-top="#f6f1e7">
+                    <i class="bgChipSwatch" style="background:linear-gradient(to top,#e8e0d2,#f6f1e7)" aria-hidden="true"></i>
+                    <span>Warm Paper</span>
+                  </button>
+                  <button type="button" class="bgPresetChip" data-bg-bottom="#ff8f5c" data-bg-top="#2b1f4d">
+                    <i class="bgChipSwatch" style="background:linear-gradient(to top,#ff8f5c,#2b1f4d)" aria-hidden="true"></i>
+                    <span>Sunset</span>
+                  </button>
+                  <button type="button" class="bgPresetChip" data-bg-bottom="#0d1528" data-bg-top="#2c1146">
+                    <i class="bgChipSwatch" style="background:linear-gradient(to top,#0d1528,#2c1146)" aria-hidden="true"></i>
+                    <span>Cyber Neon</span>
+                  </button>
+                  <button type="button" class="bgPresetChip" data-bg-bottom="#cfe7ff" data-bg-top="#7fb8f5">
+                    <i class="bgChipSwatch" style="background:linear-gradient(to top,#cfe7ff,#7fb8f5)" aria-hidden="true"></i>
+                    <span>Sky Pastel</span>
+                  </button>
+                  <button type="button" class="bgPresetChip" data-bg-bottom="#1e3128" data-bg-top="#0f1b17">
+                    <i class="bgChipSwatch" style="background:linear-gradient(to top,#1e3128,#0f1b17)" aria-hidden="true"></i>
+                    <span>Forest Mist</span>
+                  </button>
+                </div>
+                <div class="line bgColorRow" id="bgColorRow" hidden>
+                  <label for="bgColor" id="bgColorLabel"><span id="bgColorLabelText">Bottom color</span></label>
+                  <div class="bgColorPair">
+                    <code id="bgColorHex">#1b2030</code>
+                    <input type="color" id="bgColor" value="#1b2030">
+                  </div>
+                </div>
+                <div class="line bgColorRow" id="bgColorTopRow" hidden>
+                  <label for="bgColorTop">Top color</label>
+                  <div class="bgColorPair">
+                    <code id="bgColorTopHex">#0f1320</code>
+                    <input type="color" id="bgColorTop" value="#0f1320">
+                  </div>
+                </div>
+                <div id="bgImageRow" class="bgImageBox" hidden>
+                  <div class="line bgImageHead">
+                    <span id="bgImageLabel" class="bgImageLabel">Backdrop image</span>
+                  </div>
+                  <input type="file" id="bgImageFile" accept="image/png,image/jpeg,image/webp" hidden>
+                  <div class="bgImagePreviewRow">
+                    <img id="bgImageThumb" alt="Background image preview" hidden>
+                    <div class="bgImageActions">
+                      <div class="btnRow compactRow">
+                        <button type="button" id="chooseBgImage" class="btnSm">Choose image</button>
+                        <button type="button" id="clearBgImage" class="btnSm">Clear</button>
+                      </div>
+                      <small id="bgImageStatus">No background image selected.</small>
+                    </div>
+                  </div>
+                </div>
+                <label class="line">Transparent BG<input type="checkbox" id="transparentBg" role="switch"></label>
+                <label class="line" id="showBackdropRow">Show Backdrop<input type="checkbox" id="showBackdrop" role="switch" checked></label>
+                <label class="line">Show Plinth<input type="checkbox" id="showPlinth" role="switch" checked></label>
+              </div>
+            </details>
+
+            <details class="ctrlSection">
+              <summary>Pose &amp; Look</summary>
+              <div class="ctrlBody">
+                <!-- Courier cap moved to Creative direction → Accessories (#equipped, #capSocket). -->
+                <a href="#direction" class="line capSummaryLink" title="Change accessories in Creative direction">Courier cap <span id="capSummary" class="capSummary">Off</span></a>
+                <div class="grid2">
+                  <label class="field">
+                    <span>Pose</span>
+                    <select id="pose">
+                      <option value="neutral">neutral</option>
+                      <option value="cheer">cheer</option>
+                      <option value="action">action</option>
+                    </select>
+                  </label>
+                </div>
+                <a href="#direction" class="line">Palette <span id="colors"></span></a>
+              </div>
+            </details>
+            </div>
+          </fieldset>
+
+          <div class="actions">
+            <p id="reviewHint" hidden></p>
+            <a href="#direction" id="reviewLink" hidden>Review drawing →</a>
+            <section id="mcpGate" class="mcpGate" aria-labelledby="mcpGateTitle" hidden>
+              <span class="mcpGateMark" aria-hidden="true"><svg><use href="#plug"/></svg></span>
+              <h3 id="mcpGateTitle">Connect Blender to render</h3>
+              <p id="mcpGateText">simpFlow renders through Blender’s MCP add-on. Open Blender and we’ll connect automatically.</p>
+              <button type="button" id="openBlenderGate" class="primary mcpGateAction">Open Blender</button>
+              <p id="mcpGateStatus" class="mcpGateStatus" role="status" aria-live="polite"></p>
+              <button type="button" id="mcpGateSettings" class="linkButton">Blender MCP settings</button>
+            </section>
+            <button type="submit" id="primary" class="primary" disabled>Render scene</button>
+            <button type="button" id="swap" hidden>Render with courier cap</button>
+            <button type="button" id="syncMcp" hidden>Open in Blender</button>
+            <div id="liveSync" class="liveSync" role="status" aria-live="polite">
+              <span id="liveSyncText" class="liveSyncText"></span>
+              <button type="button" id="liveSyncRetry" class="linkButton" hidden>Try again</button>
+            </div>
+            <p id="mcpAnnounce" class="srOnly" aria-live="polite"></p>
+            <a id="download" target="_blank" rel="noopener" hidden>Download Blender ↗</a>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="preferences" class="soft-bevel" aria-labelledby="settingsTitle">
+    <div class="bar">
+      <h2 id="settingsTitle">Settings</h2>
+      <button type="button" id="closeSettings" aria-label="Close settings"><svg><use href="#close"/></svg></button>
+    </div>
+    <form id="prefs">
+      <div class="settingsBody">
+        <nav aria-label="Settings">
+          <button type="button" data-menu="general">General</button>
+          <button type="button" data-menu="blender">Blender</button>
+          <button type="button" data-menu="connection">Blender MCP</button>
+          <button type="button" data-menu="models">3D Models</button>
+        </nav>
+
+        <div class="settingsPage" data-page="general">
+          <div class="settingsGroup">
+            <span class="sectionLabel">Project</span>
+            <label class="field">
+              <span>Project name</span>
+              <input type="text" id="defaultProjectName" maxlength="64" placeholder="Courier">
+            </label>
+            <label class="field">
+              <span>Appearance</span>
+              <select id="theme">
+                <option value="night">Tokyo Night</option>
+                <option value="monokai">Monokai</option>
+              </select>
+            </label>
+            <small>Theme previews immediately. Cancel restores the saved theme.</small>
+          </div>
+
+          <div class="settingsGroup">
+            <span class="sectionLabel">Render defaults</span>
+            <label class="line">Default camera angle <input type="number" min="-180" max="180" step="1" required id="defaultAngle"></label>
+            <label class="line">Courier cap on the built-in demo <input type="checkbox" id="defaultHat" role="switch"></label>
+            <div class="grid2">
+              <label class="field">
+                <span>Default detail</span>
+                <select id="defaultDetail">
+                  <option value="Low">Low · 1K</option>
+                  <option value="Medium">Medium · 2K</option>
+                  <option value="High">High · 4K</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Default style</span>
+                <select id="defaultStyle"></select>
+              </label>
+            </div>
+            <label class="field">
+              <span>Default engine</span>
+              <select id="defaultEngine">
+                <option value="cycles_cpu">Cycles · CPU</option>
+                <option value="cycles_optix">Cycles · GPU (OptiX)</option>
+                <option value="cycles_cuda">Cycles · GPU (CUDA)</option>
+                <option value="eevee">EEVEE · Fast</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="settingsGroup">
+            <span class="sectionLabel">Setup</span>
+            <label class="line">Show setup splash on startup <input type="checkbox" id="showSplashOnLaunch" role="switch"></label>
+            <div class="line">
+              <span>Guided runtime &amp; MCP wizard</span>
+              <button type="button" class="btnSm" id="openSetupWizard">Open setup wizard…</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="settingsPage" data-page="blender" hidden>
+          <div class="settingsGroup">
+            <span class="sectionLabel">Active Blender runtime</span>
+            <code id="version" class="runtimeVersion">Checking…</code>
+            <div id="envNotice" class="notice" hidden>
+              <code>BLENDER_PATH</code> is set in the environment and overrides the saved path until unset.
+            </div>
+            <label id="blenderSelectRow" class="field">
+              <span>Blender installation</span>
+              <select id="blenderSelect" aria-label="Choose Blender installation"></select>
+            </label>
+            <label class="field">
+              <span>Blender executable path</span>
+              <div class="pathRow">
+                <input type="text" id="blenderPath" placeholder="Auto-detect from system installations" spellcheck="false" autocomplete="off">
+                <button type="button" id="browseBlender">Browse…</button>
+                <button type="button" id="clearBlenderPath">Auto</button>
+              </div>
+            </label>
+            <small>Leave blank for auto-detection or pick a specific <code>blender.exe</code>.</small>
+          </div>
+
+          <div class="settingsGroup">
+            <div class="line">
+              <span class="sectionLabel">Detected installations</span>
+              <div class="btnRow compactRow">
+                <button type="button" class="btnSm" id="scanBlender">Scan for Blender</button>
+                <button type="button" class="btnSm" id="launchBlender">Launch Blender</button>
+              </div>
+            </div>
+            <div id="installations" class="installList"></div>
+            <small id="scanStatus"></small>
+            <a id="getBlender" target="_blank" rel="noopener">Download Blender ↗</a>
+          </div>
+        </div>
+
+        <div class="settingsPage" data-page="connection" hidden>
+          <div class="settingsGroup">
+            <div class="line">
+              <span class="sectionLabel">Bridge status</span>
+              <div class="btnRow compactRow">
+                <button type="button" class="btnSm" id="installMcpAddonSettings">Install MCP Add-on</button>
+                <button type="button" class="btnSm" id="testMcp">Test connection</button>
+                <button type="button" class="btnSm" id="listMcpTools">List MCP tools</button>
+                <button type="button" class="btnSm" id="launchBlenderMcp">Open Blender</button>
+              </div>
+            </div>
+            <div id="mcpEnvNotice" class="notice" hidden>
+              MCP environment variables are currently set and override saved MCP settings until unset.
+            </div>
+            <p id="mcpState" class="statusLine" aria-live="polite">Off · Blender isn’t connected yet.</p>
+            <div id="mcpToolsList" class="mcpTools" hidden></div>
+          </div>
+
+          <div class="settingsGroup">
+            <span class="sectionLabel">MCP server &amp; socket</span>
+            <label class="field">
+              <span>MCP server command</span>
+              <div class="pathRow">
+                <input type="text" id="mcpCommand" placeholder="e.g. uvx or blender-mcp" spellcheck="false" autocomplete="off">
+                <button type="button" id="browseMcp">Browse…</button>
+              </div>
+            </label>
+            <small id="mcpCommandStatus"></small>
+
+            <label class="field">
+              <span>MCP arguments</span>
+              <input type="text" id="mcpArgs" placeholder="e.g. blender-mcp --stdio" spellcheck="false" autocomplete="off">
+            </label>
+
+            <div class="grid2">
+              <label class="field">
+                <span>Addon socket host</span>
+                <input type="text" id="mcpHost" placeholder="127.0.0.1" spellcheck="false" autocomplete="off">
+              </label>
+              <label class="field">
+                <span>Addon socket port</span>
+                <input type="number" id="mcpPort" min="1" max="65535" step="1" placeholder="9876" required>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="settingsPage" data-page="models" hidden>
+          <div class="settingsGroup">
+            <span class="sectionLabel">3D reconstruction</span>
+            <label class="field">
+              <span>Reconstruction mode</span>
+              <select id="reconstructMode">
+                <option value="local_sculpt">Procedural image sculpt (local CPU)</option>
+                <option value="ai_endpoint">Local 3D AI endpoint (TripoSR / Hunyuan3D / Shap-E)</option>
+                <option value="courier">Built-in Courier template</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Local 3D AI endpoint URL</span>
+              <input type="text" id="reconstructEndpoint" placeholder="http://127.0.0.1:8001/reconstruct" spellcheck="false" autocomplete="off">
+            </label>
+            <small>Local HTTP mesh endpoint (multipart <code>image</code> → <code>.glb</code>/<code>.obj</code> or JSON <code>meshBase64</code>). Kept local by default.</small>
+          </div>
+
+          <div class="settingsGroup">
+            <span class="sectionLabel">Local language model</span>
+            <label class="field">
+              <span>Ollama model</span>
+              <input type="text" id="ollamaModel" placeholder="e.g. llama3.2 or qwen2.5:7b" spellcheck="false" autocomplete="off">
+            </label>
+            <small>Optional local Ollama model used to assist with custom style compilation.</small>
+          </div>
+        </div>
+      </div>
+
+      <div id="saveError" role="alert" hidden></div>
+      <footer>
+        <button type="button" id="cancel"><span>Cancel</span><kbd>Esc</kbd></button>
+        <button type="button" id="saveOnly"><span id="dirtyDot" class="dirtyDot" hidden></span><span>Save</span><kbd>Ctrl+Enter</kbd></button>
+        <button type="submit" id="save" class="primary"><span>Save &amp; close</span><kbd>Ctrl+Shift+Enter</kbd></button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="zoom" aria-label="Full render">
+    <img alt="Full Blender render">
+    <button type="button" id="closeZoom" aria-label="Close preview"><svg><use href="#close"/></svg></button>
+  </dialog>
+
+  <dialog id="setupSplash" class="soft-bevel" aria-labelledby="setupTitle">
+    <div class="bar">
+      <h2 id="setupTitle">Studio Setup</h2>
+      <span id="setupProgress" class="setupProgress">Checking…</span>
+      <button type="button" id="closeSetup" aria-label="Close setup"><svg><use href="#close"/></svg></button>
+    </div>
+    <div class="setupBody">
+      <p class="setupIntro">simpFlow verifies Python &amp; Blender and automatically installs the bundled local MCP add-on. External downloads only run when you click.</p>
+
+      <div id="setupCardPython" class="setupCard">
+        <div class="setupCardHead">
+          <span class="led-socket" aria-hidden="true"><i class="led" id="setupLedPython"></i></span>
+          <h3>01 · Python &amp; Imaging</h3>
+          <span class="setupTag" id="setupTagPython">Checking</span>
+        </div>
+        <p id="setupPythonMeta" class="setupMeta">Checking Python &amp; packages…</p>
+        <div class="setupCardActions">
+          <button type="button" class="btnSm" id="setupInstallPkgs" hidden>Install packages</button>
+        </div>
+      </div>
+
+      <div id="setupCardBlender" class="setupCard">
+        <div class="setupCardHead">
+          <span class="led-socket" aria-hidden="true"><i class="led" id="setupLedBlender"></i></span>
+          <h3>02 · Blender Runtime</h3>
+          <span class="setupTag" id="setupTagBlender">Checking</span>
+        </div>
+        <p id="setupBlenderMeta" class="setupMeta">Checking Blender installation…</p>
+        <p id="setupBlenderOverride" class="setupMeta" hidden><code>BLENDER_PATH</code> overrides your selection. Unset it and restart simpFlow to use your saved version.</p>
+        <label id="setupBlenderPickerRow" class="setupSelectRow" hidden>
+          <span>Blender version</span>
+          <select id="setupBlenderSelect" aria-label="Select Blender installation"></select>
+        </label>
+        <div class="setupCardActions">
+          <button type="button" class="btnSm" id="setupRescanBlender">Rescan</button>
+          <button type="button" class="btnSm" id="setupBrowseBlender">Browse…</button>
+          <button type="button" class="btnSm" id="setupInstallBlender" hidden>Install Blender</button>
+          <a class="btnSm setupLinkBtn" id="setupDownloadBlender" target="_blank" rel="noopener" hidden>Download Blender ↗</a>
+        </div>
+      </div>
+
+      <div id="setupCardMcp" class="setupCard">
+        <div class="setupCardHead">
+          <span class="led-socket" aria-hidden="true"><i class="led" id="setupLedMcp"></i></span>
+          <h3>03 · Blender MCP Bridge</h3>
+          <span class="setupTag" id="setupTagMcp">Checking</span>
+        </div>
+        <p id="setupMcpMeta" class="setupMeta">Checking local MCP bridge…</p>
+        <div class="setupCardActions">
+          <button type="button" class="btnSm" id="setupInstallAddon" hidden>Install MCP Add-on</button>
+          <button type="button" class="btnSm" id="setupLaunchMcp" hidden>Launch Blender w/ MCP</button>
+          <button type="button" class="btnSm" id="setupTestMcp">Test connection</button>
+          <button type="button" class="btnSm" id="setupMcpSettings">MCP settings</button>
+        </div>
+      </div>
+
+      <div id="setupCardGpu" class="setupCard">
+        <div class="setupCardHead">
+          <span class="led-socket" aria-hidden="true"><i class="led" id="setupLedGpu"></i></span>
+          <h3>04 · Local GPU &amp; Optional AI</h3>
+          <span class="optBadge">Optional</span>
+        </div>
+        <p id="setupGpuMeta" class="setupMeta">Checking local GPU &amp; optional AI tools…</p>
+        <div class="setupCardActions">
+          <button type="button" class="btnSm" id="setupOpenModels">3D Models settings</button>
+        </div>
+      </div>
+
+      <div id="setupFeedback" class="setupFeedback" role="status" aria-live="polite" hidden></div>
+    </div>
+    <footer>
+      <button type="button" id="setupSkip">Skip for now</button>
+      <button type="button" id="setupRecheck">Re-check all</button>
+      <button type="button" id="setupContinue" class="primary">Enter simpFlow →</button>
+    </footer>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "name": "Glazed Porcelain Toy",
+  "category": "Sculpture & Craft",
+  "render": { "resolution": 864, "samples": 16, "seed": 73, "exposure": 0.05 },
+  "camera": { "scale": 5.05, "target_z": 1.74, "elevation": 9.0 },
+  "set": {
+    "sweep": "#efe9de",
+    "arch": "#25344f",
+    "trim": "#d6b67c",
+    "stone": "#faf7f0",
+    "base": "#1b263b"
+  },
+  "lights": [
+    { "name": "Key", "position": [-3.8, -4.4, 6.1], "size": 3.2, "power": 700, "color": "#fffaf2" },
+    { "name": "Fill", "position": [4.4, -3.0, 3.8], "size": 5.2, "power": 360, "color": "#d6e6ff" },
+    { "name": "Rim", "position": [1.7, 2.3, 5.3], "size": 2.2, "power": 780, "color": "#ffffff" }
+  ],
+  "world": [0.34, 0.34, 0.36],
+  "shading": { "mode": "ceramic", "roughness": 0.14, "clearcoat": 0.85, "subsurface": 0.06 }
+}

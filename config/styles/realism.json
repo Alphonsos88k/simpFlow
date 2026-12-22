@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "name": "Cycles Realism (PBR)",
+  "category": "Studio",
+  "render": { "resolution": 864, "samples": 16, "seed": 73, "exposure": 0.0 },
+  "camera": { "scale": 5.05, "target_z": 1.74, "elevation": 9.0 },
+  "set": {
+    "sweep": "#2a2d34",
+    "arch": "#3b3f48",
+    "trim": "#9fa6b2",
+    "stone": "#464a54",
+    "base": "#22252b"
+  },
+  "lights": [
+    { "name": "Key", "position": [-4.2, -4.4, 6.0], "size": 4.8, "power": 720, "color": "#fff5ea" },
+    { "name": "Fill", "position": [4.5, -3.4, 3.8], "size": 6.0, "power": 340, "color": "#dce8f7" },
+    { "name": "Rim", "position": [1.4, 2.4, 5.4], "size": 3.4, "power": 620, "color": "#f5f8ff" }
+  ],
+  "world": [0.16, 0.17, 0.20],
+  "shading": { "mode": "realism" }
+}

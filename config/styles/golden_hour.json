@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "name": "Cinematic Golden Hour",
+  "category": "Cinematic & Sci-Fi",
+  "render": { "resolution": 864, "samples": 16, "seed": 73, "exposure": 0.05 },
+  "camera": { "scale": 5.05, "target_z": 1.74, "elevation": 9.0 },
+  "set": {
+    "sweep": "#2c344d",
+    "arch": "#c98349",
+    "trim": "#ffd080",
+    "stone": "#c9b39d",
+    "base": "#1e2436"
+  },
+  "lights": [
+    { "name": "Key", "position": [-4.4, -3.8, 5.0], "size": 3.8, "power": 780, "color": "#ffcb8a" },
+    { "name": "Fill", "position": [4.4, -3.0, 3.8], "size": 5.4, "power": 360, "color": "#4a6fa5" },
+    { "name": "Rim", "position": [1.8, 2.5, 4.6], "size": 2.2, "power": 1120, "color": "#ff9c4a" }
+  ],
+  "world": [0.16, 0.17, 0.24],
+  "shading": { "mode": "cinematic" }
+}

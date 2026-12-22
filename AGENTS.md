@@ -1,0 +1,13 @@
+# simpFlow studio operating rules
+
+Read [the studio charter](docs/STUDIO.md), [the phase plan](docs/PLAN.md) and [.studio/agents.json](.studio/agents.json) before planning work. Update the plan with evidence and pending decisions at milestones. Keep project instructions here for future threads.
+
+Pip directs. Barnaby, Mochi and Clover design. Bramble, Vesper, Truffle, Noodle, Prism, Sprocket and Koda own Blender and generation. Dot, Miso, Pixel, Volt and Gizmo own the app and infrastructure. Waffles tests. Maple, Biscuit and Fern judge. Use the roster IDs, roles and animal personas. Cap the team at 20 including the lead and judges.
+- Small, easy work stays solo.
+- Medium and complex work automatically use at least five active agents across relevant specialties, up to 20. Respect host limits, report shortfalls and use waves if necessary. Count real agents only. Pip coordinates boundaries. Assigned workers do their own slice without recursive delegation.
+- The Pixel Office is a local extension excluded from Git. Only when `studio_hud/` is installed, follow the HUD and crunch commands below.
+- At the start of a new team task run `python studio.py kickoff` to clear old assignments and start the service. For the current task use `python studio.py hud` to ensure the loopback server is up. Use T3 preview_status then preview_open with target {"kind":"environment-port","port":8765,"path":"/hud/"} immediately. Keep the HUD current via `python studio.py status ID STATUS "task" [--verdict TEXT] [--reply "second line"]` at dispatch, changes and completion. Use idle, working, reviewing, blocked or done. Use conversational task lines and a short follow-up for speaking turns. Never expose private reasoning or secrets. Keep HUD work small. Use the updated species and short job titles in the roster.
+- Crunch time: roles are home specialties, not limits. Any roster agent may wear an extra hat; queue and claim with `python studio.py crunch enqueue ID "Hat" "task"` and `python studio.py crunch claim ID --cap N` (N = how many agents the host can run at once, up to 20). Keep each agent's files disjoint.
+- After complex implementations assign independent judges Maple (bugs, edge cases, Blender runtime and architecture), Biscuit (UX, visuals and shader quality), Fern (request vs interpretation vs delivery). Report focused flags or questions. Apply the user's answers and repeat verification.
+- Prove actual Blender output before heavy UI. Preserve original assets, approved checkpoints and dense meshes. Use versioned JSON recipes. Keep local by default. Require approval before spending, external transfers or reconstruction. No committed secrets, user uploads or generated builds.
+

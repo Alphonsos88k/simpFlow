@@ -1,0 +1,21 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+!.env.example
+node_modules/
+.studio/*.json
+!.studio/agents.json
+.studio/*.log
+.studio/*.tmp
+outputs/
+models/
+uploads/
+*.blend[0-9]*
+.DS_Store
+Thumbs.db
+.studio/*.lock
+
+# Local Pixel Office extension and its state
+/studio_hud/
