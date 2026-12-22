@@ -22,6 +22,8 @@ import numpy as np
 from PIL import Image, ImageOps
 import requests
 
+from lib.sculpt import build_mesh, build_texture
+
 try:
     import cv2 as _cv2  # type: ignore[import-not-found]
 except Exception:  # A broken OpenCV wheel can fail with more than ImportError.
@@ -40,12 +42,9 @@ _MAX_FG_RATIO = 0.96
 _MAX_HINT_POINTS = 250
 _GRABCUT_ITERS = 5
 _KEEP_SECONDARY_AREA_RATIO = 0.15
-_BACK_RELIEF_SCALE = 0.85
 _TARGET_HEIGHT = 2.85
+_DEFAULT_THICKNESS = 0.44
 _MAX_TEX_DIM = 1024
-_HEIGHT_SMOOTH_PASSES = 2
-_RELIEF_EXPONENT = 0.55
-_MIN_RIM_FRACTION = 0.025
 
 
 def _elliptical_center_mask(height: int, width: int) -> np.ndarray:
@@ -740,248 +739,13 @@ def segment_foreground(image: Image.Image, hints: dict[str, Any] | None = None) 
     return np.asarray(mask_img, dtype=np.uint8) >= 128
 
 
-def _edt_1d_squared(f: np.ndarray) -> np.ndarray:
-    """Compute exact 1D squared Euclidean distance transform (Felzenszwalb-Huttenlocher)."""
-    n = f.shape[0]
-    f_vals = f.tolist()
-    v = [0] * n
-    z = [0.0] * (n + 1)
-    k = -1
-    inf = float("inf")
-
-    for q in range(n):
-        fq = f_vals[q]
-        if fq == inf:
-            continue
-        if k == -1:
-            k = 0
-            v[0] = q
-            z[0] = -inf
-            z[1] = inf
-            continue
-        q_sq = q * q
-        while True:
-            r = v[k]
-            s = ((fq + q_sq) - (f_vals[r] + r * r)) / (2.0 * (q - r))
-            if s <= z[k]:
-                k -= 1
-                if k < 0:
-                    break
-            else:
-                break
-        k += 1
-        v[k] = q
-        z[k] = -inf if k == 0 else s
-        z[k + 1] = inf
-
-    out = np.full(n, np.inf, dtype=np.float64)
-    if k == -1:
-        return out
-
-    idx = 0
-    out_vals = [0.0] * n
-    for q in range(n):
-        while z[idx + 1] < q:
-            idx += 1
-        r = v[idx]
-        diff = q - r
-        out_vals[q] = diff * diff + f_vals[r]
-    out[:] = out_vals
-    return out
-
-
-def _distance_transform_2d(mask: np.ndarray) -> np.ndarray:
-    """Compute exact 2D squared Euclidean distance transform in pure NumPy.
-
-    For each foreground pixel (`True`), returns the squared Euclidean distance
-    to the nearest background pixel (`False`). Background pixels evaluate to 0.0.
-    If the mask contains no background pixels, returns zeros to keep results finite.
-    """
-    fg = np.asarray(mask, dtype=bool)
-    if fg.ndim != 2:
-        raise ValueError("Distance transform expects a 2D boolean mask.")
-    if fg.size == 0 or not np.any(~fg):
-        return np.zeros(fg.shape, dtype=np.float64)
-
-    rows, cols = fg.shape
-    grid = np.where(fg, np.inf, 0.0).astype(np.float64)
-
-    # Pass 1: exact 1D squared EDT along each column.
-    col_dt = np.empty_like(grid)
-    for c in range(cols):
-        col_dt[:, c] = _edt_1d_squared(grid[:, c])
-
-    # Pass 2: exact 1D squared EDT along each row of intermediate values.
-    dist_sq = np.empty_like(col_dt)
-    for r in range(rows):
-        dist_sq[r, :] = _edt_1d_squared(col_dt[r, :])
-    return dist_sq
-
-
-def _masked_box_blur(height: np.ndarray, mask: np.ndarray, passes: int) -> np.ndarray:
-    """Smooth a height field over foreground cells using 3x3 masked box blur passes."""
-    current = np.where(mask, height, 0.0).astype(np.float64)
-    weight = mask.astype(np.float64)
-    for _ in range(passes):
-        p_val = np.pad(current, pad_width=1, mode="constant", constant_values=0.0)
-        p_wt = np.pad(weight, pad_width=1, mode="constant", constant_values=0.0)
-        val_sum = (
-            p_val[:-2, :-2]
-            + p_val[:-2, 1:-1]
-            + p_val[:-2, 2:]
-            + p_val[1:-1, :-2]
-            + p_val[1:-1, 1:-1]
-            + p_val[1:-1, 2:]
-            + p_val[2:, :-2]
-            + p_val[2:, 1:-1]
-            + p_val[2:, 2:]
-        )
-        wt_sum = (
-            p_wt[:-2, :-2]
-            + p_wt[:-2, 1:-1]
-            + p_wt[:-2, 2:]
-            + p_wt[1:-1, :-2]
-            + p_wt[1:-1, 1:-1]
-            + p_wt[1:-1, 2:]
-            + p_wt[2:, :-2]
-            + p_wt[2:, 1:-1]
-            + p_wt[2:, 2:]
-        )
-        current = np.where(mask & (wt_sum > 0.0), val_sum / np.maximum(wt_sum, 1e-12), 0.0)
-    return current
-
-
-def _resolve_diagonal_pinches(mask: np.ndarray) -> np.ndarray:
-    """Fill 2x2 diagonal checkerboard corners so all mesh vertices remain manifold."""
-    fixed = mask.copy()
-    h, w = fixed.shape
-    if h < 2 or w < 2:
-        return fixed
-    for _ in range(3):
-        a = fixed[:-1, :-1]
-        b = fixed[:-1, 1:]
-        c = fixed[1:, :-1]
-        d = fixed[1:, 1:]
-        diag1 = a & d & ~b & ~c
-        diag2 = b & c & ~a & ~d
-        if not (np.any(diag1) or np.any(diag2)):
-            break
-        rs, cs = np.nonzero(diag1)
-        fixed[rs, cs + 1] = True
-        rs, cs = np.nonzero(diag2)
-        fixed[rs, cs] = True
-    return fixed
-
-
-def _build_relief_mesh(
-    mask: np.ndarray,
-    thickness: float,
-) -> tuple[list[tuple[float, float, float]], list[tuple[float, float]], list[tuple[tuple[int, int], ...]]]:
-    """Build a watertight front/back/rim quad mesh in simpFlow world coordinates.
-
-    Coordinates follow +Z up, -Y front, centered on X=0 and Y=0, bottom at Z=0.0,
-    with normalized height ~2.85 units.
-    """
-    gh, gw = mask.shape
-    # Pad by 1px background so foreground cells touching the crop border still round down cleanly.
-    padded_mask = np.pad(mask, pad_width=1, mode="constant", constant_values=False)
-    dist_sq = _distance_transform_2d(padded_mask)[1:-1, 1:-1]
-    dist = np.sqrt(np.maximum(dist_sq, 0.0))
-    smoothed = _masked_box_blur(dist, mask, passes=_HEIGHT_SMOOTH_PASSES)
-
-    # Accumulate adjacent foreground cell heights at shared (gh + 1) x (gw + 1) grid corners.
-    corner_sum = np.zeros((gh + 1, gw + 1), dtype=np.float64)
-    corner_cnt = np.zeros((gh + 1, gw + 1), dtype=np.int32)
-    mask_f = mask.astype(np.int32)
-    cell_h = np.where(mask, smoothed, 0.0)
-    for dr in (0, 1):
-        for dc in (0, 1):
-            corner_sum[dr : dr + gh, dc : dc + gw] += cell_h
-            corner_cnt[dr : dr + gh, dc : dc + gw] += mask_f
-
-    used_corners = corner_cnt > 0
-    corner_avg = np.zeros_like(corner_sum)
-    corner_avg[used_corners] = corner_sum[used_corners] / corner_cnt[used_corners]
-
-    max_h = float(np.max(corner_avg))
-    if max_h <= 1e-12:
-        d_norm = np.where(used_corners, 1.0, 0.0)
-    else:
-        d_norm = np.clip(corner_avg / max_h, 0.0, 1.0)
-
-    min_relief = max(thickness * _MIN_RIM_FRACTION, 1e-4)
-    front_relief = np.maximum(thickness * np.power(d_norm, _RELIEF_EXPONENT), min_relief)
-    back_relief = front_relief * _BACK_RELIEF_SCALE
-
-    cell_size = _TARGET_HEIGHT / float(max(gh, 1))
-    vertices: list[tuple[float, float, float]] = []
-    uvs: list[tuple[float, float]] = []
-    front_idx = np.full((gh + 1, gw + 1), -1, dtype=np.int32)
-    back_idx = np.full((gh + 1, gw + 1), -1, dtype=np.int32)
-    uv_idx = np.full((gh + 1, gw + 1), -1, dtype=np.int32)
-
-    urs, ucs = np.nonzero(used_corners)
-    for vr_np, vc_np in zip(urs, ucs):
-        vr = int(vr_np)
-        vc = int(vc_np)
-        x = vc * cell_size
-        z = (gh - vr) * cell_size
-        yf = -float(front_relief[vr, vc])
-        yb = float(back_relief[vr, vc])
-        # OBJ UV origin is bottom-left while image rows run top-to-bottom.
-        u = vc / float(gw)
-        v = 1.0 - (vr / float(gh))
-
-        uv_idx[vr, vc] = len(uvs) + 1
-        uvs.append((u, v))
-        front_idx[vr, vc] = len(vertices) + 1
-        vertices.append((x, yf, z))
-        back_idx[vr, vc] = len(vertices) + 1
-        vertices.append((x, yb, z))
-
-    faces: list[tuple[tuple[int, int], ...]] = []
-    frs, fcs = np.nonzero(mask)
-    for r_np, c_np in zip(frs, fcs):
-        r = int(r_np)
-        c = int(c_np)
-
-        tl_f, tr_f = int(front_idx[r, c]), int(front_idx[r, c + 1])
-        bl_f, br_f = int(front_idx[r + 1, c]), int(front_idx[r + 1, c + 1])
-        tl_b, tr_b = int(back_idx[r, c]), int(back_idx[r, c + 1])
-        bl_b, br_b = int(back_idx[r + 1, c]), int(back_idx[r + 1, c + 1])
-        tl_t, tr_t = int(uv_idx[r, c]), int(uv_idx[r, c + 1])
-        bl_t, br_t = int(uv_idx[r + 1, c]), int(uv_idx[r + 1, c + 1])
-
-        # Front quad oriented outward toward -Y; back quad reversed toward +Y.
-        faces.append(((tl_f, tl_t), (bl_f, bl_t), (br_f, br_t), (tr_f, tr_t)))
-        faces.append(((tl_b, tl_t), (tr_b, tr_t), (br_b, br_t), (bl_b, bl_t)))
-
-        # Rim quads emit opposite half-edges to both front and back faces for watertight closure.
-        if c == 0 or not mask[r, c - 1]:
-            faces.append(((bl_f, bl_t), (tl_f, tl_t), (tl_b, tl_t), (bl_b, bl_t)))
-        if r == gh - 1 or not mask[r + 1, c]:
-            faces.append(((br_f, br_t), (bl_f, bl_t), (bl_b, bl_t), (br_b, br_t)))
-        if c == gw - 1 or not mask[r, c + 1]:
-            faces.append(((tr_f, tr_t), (br_f, br_t), (br_b, br_t), (tr_b, tr_t)))
-        if r == 0 or not mask[r - 1, c]:
-            faces.append(((tl_f, tl_t), (tr_f, tr_t), (tr_b, tr_t), (tl_b, tl_t)))
-
-    xs = [pt[0] for pt in vertices]
-    ys = [pt[1] for pt in vertices]
-    zs = [pt[2] for pt in vertices]
-    x_shift = 0.5 * (min(xs) + max(xs))
-    y_shift = 0.5 * (min(ys) + max(ys))
-    z_shift = min(zs)
-    vertices = [(x - x_shift, y - y_shift, z - z_shift) for (x, y, z) in vertices]
-    return vertices, uvs, faces
-
-
 def image_to_3d_obj(
     image_path: str | Path,
     output_dir: str | Path,
-    thickness: float = 0.44,
-    grid_res: int = 112,
+    thickness: float = _DEFAULT_THICKNESS,
+    grid_res: int = 176,
     hints: dict[str, Any] | None = None,
+    body_type: str = "auto",
 ) -> dict[str, Any]:
     """Reconstruct a watertight 3D relief OBJ mesh and texture from a 2D image.
 
@@ -1024,56 +788,41 @@ def image_to_3d_obj(
         tex_h = max(1, int(round(cropped_tex.height * tex_scale)))
         cropped_tex = cropped_tex.resize((tex_w, tex_h), Image.Resampling.LANCZOS)
 
-    crop_scale = min(grid_cap / float(cropped_tex.width), grid_cap / float(cropped_tex.height))
-    grid_w = max(2, min(grid_cap, int(round(cropped_tex.width * crop_scale))))
-    grid_h = max(2, min(grid_cap, int(round(cropped_tex.height * crop_scale))))
-
-    grid_mask = (
-        np.asarray(crop_alpha.resize((grid_w, grid_h), Image.Resampling.BILINEAR), dtype=np.uint8)
-        >= 128
-    )
-    if not np.any(grid_mask):
-        grid_mask = (
-            np.asarray(crop_alpha.resize((grid_w, grid_h), Image.Resampling.NEAREST), dtype=np.uint8)
-            >= 128
-        )
-
-    norm_hints = validate_hints(hints)
-    if norm_hints["keep"]:
-        crop_w_px = max(1, c1 - c0 + 1)
-        crop_h_px = max(1, r1 - r0 + 1)
-        remapped_keep: list[list[float]] = []
-        for kx, ky, kr in norm_hints["keep"]:
-            px = kx * src_w
-            py = ky * src_h
-            if c0 <= px <= c1 + 1 and r0 <= py <= r1 + 1:
-                remapped_keep.append([
-                    min(1.0, max(0.0, (px - c0) / float(crop_w_px))),
-                    min(1.0, max(0.0, (py - r0) / float(crop_h_px))),
-                    min(1.0, max(0.0, kr * src_w / float(crop_w_px))),
-                ])
-        grid_keep = _paint_circles_mask(grid_h, grid_w, remapped_keep) if remapped_keep else None
-        grid_mask = _keep_components(grid_mask, keep_mask=grid_keep)
+    # Drop stray islands, then sculpt. Marked "keep" areas stay even when detached.
+    part_mask = np.asarray(cropped_tex.getchannel("A"), dtype=np.uint8) >= 128
+    keep = validate_hints(hints)["keep"]
+    if keep:
+        crop_w_px, crop_h_px = c1 - c0 + 1, r1 - r0 + 1
+        local_keep = [
+            [(kx * src_w - c0) / crop_w_px, (ky * src_h - r0) / crop_h_px, kr * src_w / crop_w_px]
+            for kx, ky, kr in keep
+            if c0 <= kx * src_w <= c1 + 1 and r0 <= ky * src_h <= r1 + 1
+        ]
+        painted = _paint_circles_mask(*part_mask.shape, local_keep) if local_keep else None
+        part_mask = _keep_components(part_mask, keep_mask=painted)
     else:
-        grid_mask = _keep_largest_component(grid_mask)
-    if not np.any(grid_mask):
-        grid_mask = _elliptical_center_mask(grid_h, grid_w)
-    grid_mask = _resolve_diagonal_pinches(grid_mask)
+        part_mask = _keep_largest_component(part_mask)
+    if not np.any(part_mask):
+        part_mask = _elliptical_center_mask(*part_mask.shape)
+    cropped_tex.putalpha(Image.fromarray(part_mask.astype(np.uint8) * 255, mode="L"))
 
-    vertices, uvs, faces = _build_relief_mesh(grid_mask, float(thickness))
+    vertices, faces, uvs, body = build_mesh(
+        cropped_tex, grid_cap, _TARGET_HEIGHT, thickness / _DEFAULT_THICKNESS, body_type
+    )
 
     tex_path = out_dir / "source_tex.png"
     obj_path = out_dir / "source_mesh.obj"
     meta_path = out_dir / "meta.json"
 
-    cropped_tex.save(tex_path, format="PNG")
+    build_texture(cropped_tex).save(tex_path, format="PNG")
 
     lines = ["# simpFlow reconstructed relief mesh", "o ReconstructedMesh"]
-    lines.extend(f"v {x:.6f} {y:.6f} {z:.6f}" for (x, y, z) in vertices)
-    lines.extend(f"vt {u:.6f} {v:.6f}" for (u, v) in uvs)
-    for face in faces:
-        tokens = " ".join(f"{vi}/{ti}" for (vi, ti) in face)
-        lines.append(f"f {tokens}")
+    lines.extend("v %.6f %.6f %.6f" % tuple(point) for point in vertices.tolist())
+    lines.extend("vt %.6f %.6f" % tuple(point) for point in uvs.reshape(-1, 2).tolist())
+    lines.extend(
+        "f " + " ".join(f"{vertex + 1}/{4 * number + corner + 1}" for corner, vertex in enumerate(face))
+        for number, face in enumerate(faces.tolist())
+    )
     obj_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     meta = {
@@ -1082,6 +831,7 @@ def image_to_3d_obj(
         "height": int(cropped_tex.height),
         "vertices": len(vertices),
         "faces": len(faces),
+        "bodyType": body,
         "isolationMethod": iso_info["method"],
         "isolationCoverage": iso_info["coverage"],
     }

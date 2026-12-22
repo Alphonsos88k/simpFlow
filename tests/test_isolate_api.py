@@ -504,10 +504,8 @@ class RealIsolationTests(unittest.TestCase):
             self.assertGreater(meta["faces"], 0)
 
             with Image.open(tex_path) as tex:
-                self.assertEqual(tex.mode, "RGBA")
-                alpha = np.asarray(tex.getchannel("A"), dtype=np.uint8)
-                self.assertTrue(np.any(alpha == 0))
-                self.assertTrue(np.any(alpha == 255))
+                # The sculpt is a closed solid, so its texture has no see-through pixels.
+                self.assertEqual(tex.mode, "RGB")
 
             directed_edges = set()
             for line in obj_path.read_text(encoding="utf8").splitlines():

@@ -1071,7 +1071,7 @@ def build_key(binary, palette=None, source_mode="courier", upload_file=None, hin
     # Automatic isolation adds nothing, so caches built before isolation hints stay valid.
     if not _hints_are_empty(hints):
         digest.update(b"isolate:" + canonical_hints(hints).encode("utf8"))
-    for filename in ("src/blender/bake.py", "src/blender/run.py", "lib/reconstruct.py"):
+    for filename in ("src/blender/bake.py", "src/blender/run.py", "lib/reconstruct.py", "lib/sculpt.py", "lib/body.py"):
         file_path = ROOT / filename
         if file_path.is_file():
             digest.update(file_path.read_bytes())

@@ -152,6 +152,31 @@ def _wire_baked_material(nodes, link, maps):
     link(normal.outputs["Normal"], shader.inputs["Normal"])
 
 
+def finish_sculpt(subject, detail="Medium"):
+    """Prepare a picture sculpt without baking, so the original pixels stay sharp."""
+    if detail not in GENERIC_TIERS:
+        raise ValueError(f"Unsupported detail tier: {detail}")
+    target_tris = GENERIC_TIERS[detail][2]
+    tri_count = sum(len(face.vertices) - 2 for face in subject.data.polygons)
+    if tri_count > target_tris:
+        mod = subject.modifiers.new("Tier Decimate", "DECIMATE")
+        # The modifier triangulates first, so the ratio applies to triangles.
+        mod.ratio = target_tris / tri_count
+        bpy.context.view_layer.objects.active = subject
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+    for face in subject.data.polygons:
+        face.use_smooth = True
+    subject.name = f"Subject {detail}"
+    for material in subject.data.materials:
+        shader = material.node_tree.nodes.get("Principled BSDF")
+        shader.inputs["Roughness"].default_value = 0.6
+        # A strong highlight turns dark artwork gray. The input was renamed in Blender 4.0.
+        for name in ("Specular", "Specular IOR Level"):
+            if name in shader.inputs:
+                shader.inputs[name].default_value = 0.2
+    return subject
+
+
 def optimize_generic(dense_obj, output_dir, detail="Medium"):
     """Optimize any imported or sculpted mesh and bake tiered PBR maps onto it."""
     if detail not in GENERIC_TIERS:

@@ -14,7 +14,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 from character import _cap, _paint, apply_pose, build, equip
-from bake import TIERS, optimize, optimize_generic
+from bake import TIERS, finish_sculpt, optimize, optimize_generic
 import stage
 
 # Triangle budgets per detail tier: (min_bare, max_equipped).
@@ -231,7 +231,10 @@ def _finalize_tier(root, body, cache, detail, width, height):
 
 def _finalize_custom_tier(root, subject, cache, detail):
     """Bake/optimize an imported or sculpted subject and save the tier checkpoint."""
-    baked = optimize_generic(subject, cache, detail=detail)
+    if root.get("source_mode") == "image_sculpt":
+        baked = finish_sculpt(subject, detail=detail)
+    else:
+        baked = optimize_generic(subject, cache, detail=detail)
     baked.parent = root
     bpy.context.view_layer.update()
     bpy.ops.file.pack_all()
