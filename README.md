@@ -1,7 +1,7 @@
 # simpFlow
 
 [![CI](https://github.com/Alphonsos88k/simpFlow/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Alphonsos88k/simpFlow/actions/workflows/ci.yml)
-[![Version](https://img.shields.io/badge/version-unreleased-blue)](https://github.com/Alphonsos88k/simpFlow/releases)
+[![Version](https://img.shields.io/badge/version-v1.0.0-blue)](https://github.com/Alphonsos88k/simpFlow/releases)
 [![semantic-release](https://img.shields.io/badge/semantic--release-conventional-e10079)](https://github.com/semantic-release/semantic-release)
 ![Windows](https://img.shields.io/badge/platform-Windows-0078D4)
 ![Linux](https://img.shields.io/badge/platform-Linux-FCC624)
