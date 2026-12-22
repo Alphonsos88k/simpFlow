@@ -101,10 +101,10 @@ def isolate_server():
         output_dir = root / "outputs"
         uploads_dir = output_dir / "uploads"
         for module in (runtime, server):
-            for name, value in (("STATE", state_dir), ("SETTINGS", state_dir / "settings.json"),
-                                ("RUNTIME_SETTINGS", state_dir / "runtime.json"),
+            for name, value in (("STATE", state_dir), ("RUNTIME_SETTINGS", state_dir / "runtime.json"),
                                 ("OUTPUT", output_dir), ("UPLOADS", uploads_dir)):
                 stack.enter_context(patch.object(module, name, value))
+        stack.enter_context(patch.object(runtime, "SETTINGS", state_dir / "settings.json"))
         for target, name, kwargs in (
                 (server, "job", {"new": {}}),
                 (server, "latest", {"return_value": None}),

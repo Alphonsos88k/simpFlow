@@ -52,7 +52,6 @@ def isolated_server(blender_path="blender", version="4.2.0"):
         with (patch.object(runtime, "STATE", state_dir),
               patch.object(server, "STATE", state_dir),
               patch.object(runtime, "SETTINGS", settings_path),
-              patch.object(server, "SETTINGS", settings_path),
               patch.object(runtime, "RUNTIME_SETTINGS", runtime_path),
               patch.object(server, "RUNTIME_SETTINGS", runtime_path),
               patch.object(runtime, "OUTPUT", output_dir),
@@ -176,7 +175,7 @@ class StudioTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory, ThreadingHTTPServer(("127.0.0.1", 0), server.Handler) as http:
             path = Path(directory) / "settings.json"
             options = dict(theme="monokai", angle=-42, equipped=False)
-            with patch.object(server, "worker", capture), patch.object(server, "SETTINGS", path), \
+            with patch.object(server, "worker", capture), \
                     patch.object(runtime, "SETTINGS", path), patch.object(server, "job", {}), \
                     patch.object(server, "blender", return_value="blender"), patch.object(server, "latest", return_value=None):
                 thread = Thread(target=http.serve_forever)
@@ -1439,7 +1438,7 @@ class DebugGateTests(unittest.TestCase):
                 with isolated_server() as (address, _), \
                         patch.dict(os.environ, {runtime.DEBUG_ENV: env}), \
                         patch.object(runtime, "blender_mcp", return_value=dict(probe)), \
-                        patch.object(server, "worker", lambda options: dispatched.append(options)), \
+                        patch.object(server, "worker", lambda options, dispatched=dispatched: dispatched.append(options)), \
                         patch.object(server.Handler, "log_request"):
                     status, _ = http_request(address, "POST", "/api/render",
                                              {"theme": "night", "angle": 0, "equipped": True})
