@@ -1,0 +1,46 @@
+name: Release
+
+# Release only after CI has passed on main.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency: release
+
+jobs:
+  release:
+    name: Semantic Release
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # Installed on the fly, so the project needs no package.json.
+      - name: Release
+        run: >
+          npx --yes
+          -p semantic-release@24
+          -p @semantic-release/changelog@6
+          -p @semantic-release/git@10
+          -p @semantic-release/exec@6
+          -p @semantic-release/github@10
+          semantic-release
+        env:
+          # KEY_PAT is only needed once main is protected. Falls back to the built-in token.
+          GITHUB_TOKEN: ${{ secrets.KEY_PAT || secrets.GITHUB_TOKEN }}

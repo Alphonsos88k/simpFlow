@@ -11,7 +11,7 @@ from urllib.parse import parse_qs, urlsplit
 from lib.extensions import load_extension
 from lib.storage import ROOT, STATE, read_json, write_json
 from lib.runtime import (
-    DEFAULT, DOWNLOAD, MCP_REQUIRED, OUTPUT, RUNTIME_DEFAULTS, RUNTIME_SETTINGS, SETTINGS, SOURCE,
+    DEFAULT, DOWNLOAD, MCP_REQUIRED, OUTPUT, RUNTIME_DEFAULTS, RUNTIME_SETTINGS, SOURCE,
     UPLOADS, available_styles, blender, blender_installations, blender_mcp, blender_version,
     UploadNotFoundError, clear_version_cache, debug_enabled, default_palette, isolate_capability,
     isolate_upload, launch_blender, pick_executable, render_gate, resolve_executable,

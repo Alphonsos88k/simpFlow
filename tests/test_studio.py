@@ -1439,7 +1439,7 @@ class DebugGateTests(unittest.TestCase):
                 with isolated_server() as (address, _), \
                         patch.dict(os.environ, {runtime.DEBUG_ENV: env}), \
                         patch.object(runtime, "blender_mcp", return_value=dict(probe)), \
-                        patch.object(server, "worker", lambda options: dispatched.append(options)), \
+                        patch.object(server, "worker", lambda options, dispatched=dispatched: dispatched.append(options)), \
                         patch.object(server.Handler, "log_request"):
                     status, _ = http_request(address, "POST", "/api/render",
                                              {"theme": "night", "angle": 0, "equipped": True})

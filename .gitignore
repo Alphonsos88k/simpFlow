@@ -16,3 +16,6 @@ Thumbs.db
 /.studio/
 /studio_hud/
 /AGENTS.md
+CLAUDE.md
+.claude/
+.lint-report.log

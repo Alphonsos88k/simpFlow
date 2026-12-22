@@ -1,5 +1,12 @@
 # simpFlow
 
+[![CI](https://github.com/Alphonsos88k/simpFlow/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Alphonsos88k/simpFlow/actions/workflows/ci.yml)
+[![Version](https://img.shields.io/badge/version-unreleased-blue)](https://github.com/Alphonsos88k/simpFlow/releases)
+[![semantic-release](https://img.shields.io/badge/semantic--release-conventional-e10079)](https://github.com/semantic-release/semantic-release)
+![Windows](https://img.shields.io/badge/platform-Windows-0078D4)
+![Linux](https://img.shields.io/badge/platform-Linux-FCC624)
+[![License: GPL v3 or later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
+
 A local Blender studio for turning an illustration or 3D mesh into a reusable rendered scene. It ships with a procedural courier demo, local **Pillow + NumPy volumetric image-to-3D sculpting**, **`.glb`/`.gltf`/`.obj` mesh import**, an optional local **3D AI endpoint** hook, **6 JSON style templates**, and a **natural-language custom style compiler**. Full back-angle AI view synthesis and local open-weight Hunyuan3D/TRELLIS GPU adapters remain future Phase 2 work.
 
 ## First run
@@ -53,3 +60,7 @@ To override Blender discovery without editing `.studio/runtime.json`, set `BLEND
 | `outputs/` | Content-addressed uploads (`uploads/`), asset caches (`assets/`), per-snap recipes, scenes, PNGs, and logs (`runs/`) |
 
 Start with [the charter](docs/STUDIO.md) and [the roadmap](docs/PLAN.md). Read the [architecture](docs/ARCHITECTURE.md) for boundaries and the [verification guide](docs/VERIFY.md) for acceptance checks.
+
+## License
+
+simpFlow is free software under the [GNU General Public License v3.0 or later](LICENSE), the license family Blender uses. Images and scenes you make with it are yours.
