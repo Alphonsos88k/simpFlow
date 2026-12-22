@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "source": "assets/courier.svg",
+  "style": "config/styles/courier.json",
+  "detail": "Medium",
+  "angle": 17,
+  "equipped": true
+}

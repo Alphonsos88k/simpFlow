@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "name": "1940s B&W Film Noir",
+  "category": "Cinematic & Sci-Fi",
+  "render": { "resolution": 864, "samples": 16, "seed": 73, "exposure": 0.05 },
+  "camera": { "scale": 5.05, "target_z": 1.74, "elevation": 9.0 },
+  "set": {
+    "sweep": "#161618",
+    "arch": "#2d2d30",
+    "trim": "#9c9ca3",
+    "stone": "#3e3e42",
+    "base": "#0e0e10"
+  },
+  "lights": [
+    { "name": "Key", "position": [-5.2, -3.2, 5.8], "size": 1.1, "power": 980, "color": "#ffffff" },
+    { "name": "Fill", "position": [4.6, -3.4, 3.4], "size": 4.8, "power": 120, "color": "#d6d6d6" },
+    { "name": "Rim", "position": [1.8, 2.6, 5.2], "size": 1.4, "power": 960, "color": "#f5f5f5" }
+  ],
+  "world": [0.03, 0.03, 0.03],
+  "shading": { "mode": "monochrome" }
+}

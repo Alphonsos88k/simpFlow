@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "name": "Animated feature (SSS)",
+  "category": "Studio",
+  "render": { "resolution": 864, "samples": 12, "seed": 73, "exposure": 0.05 },
+  "camera": { "scale": 5.05, "target_z": 1.74, "elevation": 9.0 },
+  "set": {
+    "sweep": "#1f283b",
+    "arch": "#364666",
+    "trim": "#e8b86d",
+    "stone": "#d8d2c7",
+    "base": "#1a2130"
+  },
+  "lights": [
+    { "name": "Key", "position": [-4.0, -4.2, 5.8], "size": 3.8, "power": 720, "color": "#ffdfb8" },
+    { "name": "Fill", "position": [4.4, -2.4, 3.6], "size": 5.0, "power": 380, "color": "#5ad2de" },
+    { "name": "Rim", "position": [1.8, 2.5, 5.1], "size": 2.2, "power": 1020, "color": "#ffd17a" }
+  ],
+  "world": [0.12, 0.16, 0.24],
+  "shading": { "mode": "sss", "subsurface": 0.08 }
+}

@@ -1,0 +1,347 @@
+/* Subject isolation editor. */
+
+/* ---------- stage layer (sits exactly over #sourceCanvas) ---------- */
+.isoLayer {
+  position: absolute;
+  z-index: 2;
+  touch-action: none;
+}
+
+.isoChecker,
+.isoCutout,
+.isoOverlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Neutral mid-grey checker shows both light halos and dark fringes. */
+.isoChecker {
+  background-color: #8a8d96;
+  background-image: conic-gradient(#6c6f78 25%, transparent 0 50%, #6c6f78 0 75%, transparent 0);
+  background-size: 16px 16px;
+}
+
+.isoCutout {
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+.isoLayer[data-view=original] .isoChecker,
+.isoLayer[data-view=original] .isoCutout {
+  display: none;
+}
+
+.isoOverlay {
+  touch-action: none;
+  cursor: none;
+}
+
+.isoLayer[data-tool=box] .isoOverlay {
+  cursor: crosshair;
+}
+
+.isoLayer.isBusy .isoOverlay {
+  cursor: progress;
+}
+
+.isoLayer.isOff .isoOverlay {
+  pointer-events: none;
+}
+
+.isoOverlay:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- stage badge ---------- */
+.isoBadge {
+  position: absolute;
+  z-index: 3;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  min-width: 168px;
+  padding: 6px 10px 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--muted);
+  font: 600 10.5px/1.4 var(--mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--text);
+  pointer-events: none;
+}
+
+.isoBadgeText {
+  padding-bottom: 6px;
+}
+
+.isoBar {
+  display: block;
+  height: 3px;
+  margin: 0 -10px;
+  overflow: hidden;
+  background: transparent;
+}
+
+.isoBadge.isBusy {
+  border-left-color: var(--accent);
+}
+
+.isoBadge.isBusy .isoBar {
+  background: repeating-linear-gradient(-45deg, var(--accent) 0 8px, transparent 8px 16px);
+  background-size: 22.6px 3px;
+  animation: isoStripe .6s linear infinite;
+}
+
+.isoBadge.isError {
+  border-left-color: var(--bad);
+  color: var(--bad);
+}
+
+@keyframes isoStripe {
+  to { background-position: 22.6px 0; }
+}
+
+/* ---------- inspector panel ---------- */
+.isoPanel {
+  gap: 12px;
+}
+
+.isoHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Art-deco title: tracked caps between a double rule. */
+.isoTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.isoTitle::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex: none;
+  background: var(--accent);
+  transform: rotate(45deg);
+}
+
+.isoTitle::after {
+  content: "";
+  flex: 1;
+  height: 4px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.isoChip {
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  font: 600 10px/1.5 var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.isoChip[data-state=ok] { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); }
+.isoChip[data-state=busy] { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.isoChip[data-state=dirty] { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); }
+.isoChip[data-state=error],
+.isoChip[data-state=off] { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); }
+
+.isoHelp {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Segmented original/cutout switch. */
+.isoSeg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  padding: 3px;
+  gap: 3px;
+}
+
+.isoSeg button {
+  border: 0;
+  background: transparent;
+  min-height: 30px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.isoSeg button[aria-pressed=true] {
+  background: var(--raised);
+  color: var(--text);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+/* Big filled tool buttons; the active one takes its tool colour. */
+.isoTools {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.isoTool {
+  display: grid;
+  grid-template-rows: auto auto;
+  justify-items: center;
+  gap: 3px;
+  position: relative;
+  min-height: 58px;
+  padding: 8px 4px 6px;
+  font-weight: 650;
+  --tool: var(--accent);
+}
+
+.isoTool[data-tool=keep] { --tool: var(--ok); }
+.isoTool[data-tool=drop] { --tool: var(--bad); }
+
+.isoTool .isoIcon {
+  width: 20px;
+  height: 20px;
+  color: var(--tool);
+}
+
+.isoTool kbd {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  font: 600 9px/1 var(--mono);
+  color: var(--muted);
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+.isoTool[aria-pressed=true],
+.isoTool[aria-pressed=true]:enabled:hover {
+  background: var(--tool);
+  border-color: var(--tool);
+  color: #15120d;
+}
+
+.isoTool[aria-pressed=true] .isoIcon,
+.isoTool[aria-pressed=true] kbd {
+  color: #15120d;
+}
+
+.isoSize {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.isoSize .line {
+  justify-content: space-between;
+}
+
+.isoSize code {
+  font-size: 11px;
+}
+
+.isoRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.isoRow button {
+  min-height: 36px;
+  gap: 6px;
+}
+
+.isoRow kbd {
+  font: 9.5px/1 var(--mono);
+  color: var(--muted);
+}
+
+.isoApply {
+  min-height: 44px;
+  font-size: 13.5px;
+  letter-spacing: .02em;
+}
+
+.isoAuto {
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.isoReadout {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 10px;
+  padding: 10px 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--line);
+}
+
+.isoStat {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.isoStat span {
+  font-size: 10px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.isoStat b {
+  font: 600 14px/1.3 var(--mono);
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.isoNote {
+  grid-column: 1 / -1;
+  font-size: 11.5px;
+}
+
+.isoNote:empty {
+  display: none;
+}
+
+.isoError {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--bad) 50%, var(--line));
+  border-left: 3px solid var(--bad);
+  background: color-mix(in srgb, var(--bad) 8%, var(--panel));
+  font-size: 12px;
+  color: var(--text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .isoBadge.isBusy .isoBar {
+    animation: none;
+  }
+}

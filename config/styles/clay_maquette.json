@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "name": "Sculpt Grey Maquette",
+  "category": "Sculpture & Craft",
+  "render": { "resolution": 864, "samples": 16, "seed": 73, "exposure": 0.0 },
+  "camera": { "scale": 5.05, "target_z": 1.74, "elevation": 9.0 },
+  "set": {
+    "sweep": "#2e3034",
+    "arch": "#464950",
+    "trim": "#8c877f",
+    "stone": "#54524e",
+    "base": "#202226"
+  },
+  "lights": [
+    { "name": "Key", "position": [-5.6, -2.4, 4.9], "size": 2.4, "power": 820, "color": "#fff5e8" },
+    { "name": "Fill", "position": [4.6, -3.0, 3.4], "size": 5.8, "power": 240, "color": "#c9d6e6" },
+    { "name": "Rim", "position": [2.2, 2.8, 5.0], "size": 2.2, "power": 680, "color": "#f0f4ff" }
+  ],
+  "world": [0.13, 0.14, 0.16],
+  "shading": { "mode": "maquette", "color": "#b8b0a6", "roughness": 0.58 }
+}

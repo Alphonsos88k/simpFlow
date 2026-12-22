@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "name": "Storybook Watercolor",
+  "category": "Stylized",
+  "render": { "resolution": 864, "samples": 16, "seed": 73, "exposure": 0.1 },
+  "camera": { "scale": 5.05, "target_z": 1.74, "elevation": 9.0 },
+  "set": {
+    "sweep": "#c9cfb6",
+    "arch": "#e8dec3",
+    "trim": "#c9a468",
+    "stone": "#f4ede0",
+    "base": "#858f74"
+  },
+  "lights": [
+    { "name": "Key", "position": [-4.2, -4.4, 5.8], "size": 5.4, "power": 640, "color": "#fff2d9" },
+    { "name": "Fill", "position": [4.4, -3.2, 3.8], "size": 6.4, "power": 380, "color": "#dcebd8" },
+    { "name": "Rim", "position": [1.5, 2.3, 5.2], "size": 3.8, "power": 680, "color": "#fff7e6" }
+  ],
+  "world": [0.38, 0.38, 0.32],
+  "shading": { "mode": "storybook", "outline": 0.008 }
+}

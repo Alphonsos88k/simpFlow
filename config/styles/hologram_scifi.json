@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "name": "Sci-Fi Cyan Hologram",
+  "category": "Cinematic & Sci-Fi",
+  "render": { "resolution": 864, "samples": 16, "seed": 73, "exposure": 0.0 },
+  "camera": { "scale": 5.05, "target_z": 1.74, "elevation": 9.0 },
+  "set": {
+    "sweep": "#080f1a",
+    "arch": "#102136",
+    "trim": "#29f2ff",
+    "stone": "#0f1c2e",
+    "base": "#050912"
+  },
+  "lights": [
+    { "name": "Key", "position": [-3.8, -4.4, 5.8], "size": 3.4, "power": 420, "color": "#3ae8ff" },
+    { "name": "Fill", "position": [4.2, -3.0, 3.6], "size": 5.0, "power": 220, "color": "#1d6fa3" },
+    { "name": "Rim", "position": [1.6, 2.2, 5.3], "size": 2.4, "power": 640, "color": "#80f9ff" }
+  ],
+  "world": [0.02, 0.04, 0.07],
+  "shading": { "mode": "hologram", "bloom": 0.42 }
+}

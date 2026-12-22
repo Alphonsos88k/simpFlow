@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "name": "Parcel post",
+  "render": { "resolution": 864, "samples": 10, "seed": 73, "exposure": 0.0 },
+  "camera": { "scale": 5.05, "target_z": 1.74, "elevation": 9.0 },
+  "set": {
+    "sweep": "#38717b",
+    "arch": "#83bcb8",
+    "trim": "#ffc578",
+    "stone": "#e9dcbb",
+    "base": "#204456"
+  },
+  "lights": [
+    { "name": "Key", "position": [-3.8, -4.5, 6.2], "size": 4.0, "power": 650, "color": "#ffe7ce" },
+    { "name": "Fill", "position": [4.2, -3.0, 3.6], "size": 5.0, "power": 350, "color": "#c2e1ff" },
+    { "name": "Rim", "position": [1.6, 2.2, 5.3], "size": 2.6, "power": 760, "color": "#fff2dc" }
+  ]
+}

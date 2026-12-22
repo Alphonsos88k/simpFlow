@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "name": "Punk / Synthwave",
+  "category": "Cinematic & Sci-Fi",
+  "render": { "resolution": 864, "samples": 12, "seed": 73, "exposure": 0.1 },
+  "camera": { "scale": 5.05, "target_z": 1.74, "elevation": 9.0 },
+  "set": {
+    "sweep": "#120f24",
+    "arch": "#231742",
+    "trim": "#ffc578",
+    "stone": "#181822",
+    "base": "#0d0c14"
+  },
+  "lights": [
+    { "name": "Key", "position": [-3.6, -4.4, 5.4], "size": 3.4, "power": 680, "color": "#ff3cb4" },
+    { "name": "Fill", "position": [4.2, -3.0, 3.8], "size": 4.2, "power": 560, "color": "#26f0ff" },
+    { "name": "Rim", "position": [0.8, 2.5, 5.2], "size": 2.4, "power": 920, "color": "#ffd166" }
+  ],
+  "world": [0.04, 0.03, 0.08],
+  "shading": { "mode": "synthwave", "bloom": 0.35 }
+}

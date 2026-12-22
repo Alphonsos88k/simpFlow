@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "name": "Carved Wooden Collectible",
+  "category": "Sculpture & Craft",
+  "render": { "resolution": 864, "samples": 16, "seed": 73, "exposure": 0.05 },
+  "camera": { "scale": 5.05, "target_z": 1.74, "elevation": 9.0 },
+  "set": {
+    "sweep": "#3d2f24",
+    "arch": "#694e38",
+    "trim": "#d6b05c",
+    "stone": "#9c8266",
+    "base": "#261c15"
+  },
+  "lights": [
+    { "name": "Key", "position": [-4.0, -4.3, 5.6], "size": 3.8, "power": 740, "color": "#ffe2b8" },
+    { "name": "Fill", "position": [4.4, -3.2, 3.6], "size": 5.4, "power": 310, "color": "#d6e0eb" },
+    { "name": "Rim", "position": [1.8, 2.4, 5.1], "size": 2.4, "power": 820, "color": "#ffd28a" }
+  ],
+  "world": [0.16, 0.13, 0.10],
+  "shading": { "mode": "wood" }
+}

@@ -1,0 +1,18 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+!.env.example
+node_modules/
+outputs/
+models/
+uploads/
+*.blend[0-9]*
+.DS_Store
+Thumbs.db
+
+# Local only
+/.studio/
+/studio_hud/
+/AGENTS.md
